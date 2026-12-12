@@ -4,7 +4,6 @@ import Link from "next/link"
 
 interface PharmacyCardProps {
   name: string
-  image: string
   address: string
   city?: string
   rating?: number
@@ -13,7 +12,7 @@ interface PharmacyCardProps {
   href?: string
 }
 
-export function PharmacyCard({ name, image, address, city, rating, openUntil, distance, href }: PharmacyCardProps) {
+export function PharmacyCard({ name, address, city, rating, openUntil, distance, href }: PharmacyCardProps) {
   const truncateText = (text: string, maxLength: number) => {
     if (text.length <= maxLength) return text;
     return text.substring(0, maxLength).trim() + "...";

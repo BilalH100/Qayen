@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useState, useEffect } from "react"
 import axios from "axios"
 import { BASE_URL } from "@/utils/api"
+import { normalizeSearchText } from "@/utils/search"
 import dynamic from "next/dynamic"
 
 const PharmacyDirectoryMap = dynamic(
@@ -31,6 +32,7 @@ export default function PharmaciesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [locationTerm, setLocationTerm] = useState("");
   const [filteredPharmacies, setFilteredPharmacies] = useState<Pharmacy[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(9); // 3x3 grid
@@ -60,14 +62,22 @@ export default function PharmaciesPage() {
   }, []);
 
   useEffect(() => {
+    const search = normalizeSearchText(searchTerm);
+    const location = normalizeSearchText(locationTerm);
     const filtered = pharmacies.filter(pharmacy =>
-      pharmacy.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (pharmacy.address || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (pharmacy.city || "").toLowerCase().includes(searchTerm.toLowerCase())
+      (!search || [
+        pharmacy.name,
+        pharmacy.address,
+        pharmacy.city,
+      ].some(value => normalizeSearchText(value).includes(search))) &&
+      (!location || [
+        pharmacy.city,
+        pharmacy.address,
+      ].some(value => normalizeSearchText(value).includes(location)))
     );
     setFilteredPharmacies(filtered);
     setCurrentPage(1); // Reset to first page when search changes
-  }, [searchTerm, pharmacies]);
+  }, [searchTerm, locationTerm, pharmacies]);
 
   if (loading) {
     return (
@@ -105,7 +115,12 @@ export default function PharmaciesPage() {
         </div>
         <div className="relative md:w-1/3">
           <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-          <Input placeholder="Your location" className="pl-10" />
+          <Input
+            placeholder="Search by city (e.g., Casablanca)"
+            className="pl-10"
+            value={locationTerm}
+            onChange={(e) => setLocationTerm(e.target.value)}
+          />
         </div>
         <div className="flex gap-2">
           <Select defaultValue="distance">
@@ -142,7 +157,6 @@ export default function PharmaciesPage() {
                 <PharmacyCard
                   key={startIndex + index}
                   name={pharmacy.name}
-                  image="/placeholder.svg?height=200&width=300"
                   address={pharmacy.address}
                   city={pharmacy.city}
                   href={`/pharmacies/${pharmacy.id}`}

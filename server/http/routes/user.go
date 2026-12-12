@@ -15,7 +15,7 @@ func UserRouter(s services.UserService) http.Handler {
 	r.Post("/register", handlers.CreateUserHandler(s))
 	r.Post("/login", handlers.LoginHandler(s))
 	r.Patch("/me", handlers.UpdateMyProfileHandler(s))
-	r.Get("/google/nonce", handlers.GoogleNonceHandler)
+	r.Post("/google/nonce", handlers.GoogleNonceHandler)
 	r.Post("/google", handlers.GoogleLoginHandler(s))
 	r.Post("/google/firebase", handlers.FirebaseGoogleLoginHandler(s))
 	r.Delete("/id/{id}", handlers.DeleteUserHandler(s))

@@ -61,6 +61,16 @@ Open `http://localhost:3000`. The API runs at `http://localhost:4000/api/v1`. St
 
 For LAN testing, add the frontend's full origin to `GOOGLE_ALLOWED_ORIGINS` and its hostname/IP without a scheme or port to Firebase's authorized domains. Changing Wi-Fi addresses requires updating both. Google token verification also needs internet access and an accurate system clock.
 
+## Deployment configuration
+
+For a Vercel frontend and Render API deployment, the providers' generated hostnames are sufficient; you do not need to buy a domain. Create a Render PostgreSQL database and apply the SQL files in `server/database/migrations/` in filename order before the first backend start; the application does not run all migrations automatically. Use the database's internal connection URL for `DB_URL`.
+
+Create a Render Web Service for the repository with the root directory left blank, build command `go build -o server/qayen-server ./server`, and start command `cd server && ./qayen-server`. In its environment settings, set `DB_URL` to the Render PostgreSQL internal connection URL, `FIREBASE_PROJECT_ID` to your Firebase project ID, and later `GOOGLE_ALLOWED_ORIGINS` to the exact Vercel origin (for example, `https://qayen.vercel.app`). Render supplies `PORT`; the backend now accepts it and can read host-provided environment variables without a local `.env` file.
+
+In Vercel, import the repository as a project and set the root directory to `web`. Add `NEXT_PUBLIC_API_URL=/api/v1`, `QAYEN_API_ORIGIN` to the Render service's HTTPS origin only (for example, `https://qayen-api.onrender.com`), and the Firebase web app variables from `web/.env.local.example`. The Vercel rewrite proxies API requests through the frontend's origin, including the Google sign-in nonce cookie. Set these variables before deploying/building; if `NEXT_PUBLIC_API_URL` is unset, local development continues to use the current hostname on port 4000.
+
+After Vercel gives you its public URL, update Render's `GOOGLE_ALLOWED_ORIGINS` to that exact origin and redeploy the backend. In Firebase Console, add the Vercel hostname (for example, `qayen.vercel.app`, without `https://`) under Authentication > Settings > Authorized domains.
+
 ## Alert and email testing
 
 - A patient creates an alert for a medication and quantity; nearby pharmacies are contacted sequentially. Linked pharmacist accounts respond through their dashboard; unmanaged entries follow the existing stock-based test workflow.

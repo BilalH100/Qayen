@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loginWithGoogle = async (credential: string) => {
     try {
-      const challenge = await axios.get(`${BASE_URL}/users/google/nonce`, { withCredentials: true });
+      const challenge = await axios.post(`${BASE_URL}/users/google/nonce`, {}, { withCredentials: true });
       const response = await axios.post(`${BASE_URL}/users/google/firebase`, { credential, nonce: challenge.data.nonce }, { withCredentials: true });
       completeLogin(response.data);
     } catch (error: any) {

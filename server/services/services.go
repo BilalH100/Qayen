@@ -11,6 +11,7 @@ type Services struct {
 	MedService      MedService
 	UserService     UserService
 	PharmacyService PharmacyService
+	PlatformStats   PlatformStatsService
 	AlertService    *AlertService
 	SSEHub          *SSEHub
 }
@@ -26,6 +27,7 @@ func NewService(db sqlc.DBTX) *Services {
 		MedService:      NewMedService(repository.NewMedRepo(db)),
 		UserService:     NewUserService(repository.NewUserRepo(db)),
 		PharmacyService: NewPharmacyService(repository.NewPharmacyRepo(db)),
+		PlatformStats:   NewPlatformStatsService(db),
 		AlertService:    alertService,
 		SSEHub:          hub,
 	}

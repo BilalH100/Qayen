@@ -16,18 +16,18 @@ func TestGoogleSignInGuards(t *testing.T) {
 		return r
 	}
 	w := httptest.NewRecorder()
-	GoogleNonceHandler(w, request("GET", "/api/v1/users/google/nonce", ""))
+	GoogleNonceHandler(w, request("POST", "/api/v1/users/google/nonce", ""))
 	if w.Code != 503 {
 		t.Fatalf("unconfigured status %d", w.Code)
 	}
 	t.Setenv("GOOGLE_CLIENT_ID", "client-id")
 	w = httptest.NewRecorder()
-	GoogleNonceHandler(w, request("GET", "/api/v1/users/google/nonce", ""))
+	GoogleNonceHandler(w, request("POST", "/api/v1/users/google/nonce", ""))
 	cookies := w.Result().Cookies()
 	if w.Code != 200 || len(cookies) != 1 || !cookies[0].HttpOnly || len(cookies[0].Value) != 43 {
 		t.Fatal("missing nonce cookie")
 	}
-	r := request("GET", "/api/v1/users/google/nonce", "")
+	r := request("POST", "/api/v1/users/google/nonce", "")
 	r.Header.Set("Origin", "https://attacker.invalid")
 	w = httptest.NewRecorder()
 	GoogleNonceHandler(w, r)

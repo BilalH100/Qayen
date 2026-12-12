@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/select";
 import axios from "axios";
 import { BASE_URL } from "@/utils/api";
-import React, { useEffect, useState, useCallback } from "react";
+import { normalizeSearchText } from "@/utils/search";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 interface Medication {
   id: number;
@@ -39,213 +40,71 @@ interface Medication {
 }
 
 export default function MedicationsPage() {
-  const [meds, setMeds] = React.useState<Medication[] | null>([]);
-  const [allMeds, setAllMeds] = React.useState<Medication[] | null>([]);
-  const [currentPage, setCurrentPage] = React.useState(1);
-  const [totalPages, setTotalPages] = React.useState(1);
-  const [loading, setLoading] = React.useState(false);
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const [filteredMeds, setFilteredMeds] = React.useState<Medication[] | null>([]);
-  const [sortBy, setSortBy] = React.useState("relevance");
-  const [selectedCategory, setSelectedCategory] = React.useState("all");
-  const [categories, setCategories] = React.useState<string[]>([]);
+  const [allMeds, setAllMeds] = useState<Medication[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState("relevance");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [categories, setCategories] = useState<string[]>([]);
   const itemsPerPage = 20;
 
-  const fetchMedications = async (page: number = 1) => {
-    try {
-      setLoading(true);
-      const offset = (page - 1) * itemsPerPage;
-      const response = await axios.get(
-        `${BASE_URL}/meds/all?offset=${offset}&limit=${itemsPerPage}`,
-      );
+  const filteredMeds = useMemo(() => {
+    const search = normalizeSearchText(searchTerm);
+    const category = normalizeSearchText(selectedCategory === "all" ? "" : selectedCategory);
+    const filtered = allMeds.filter((medication) => {
+      const matchesSearch = !search || [
+        medication.speciality,
+        medication.active_substance,
+        medication.therapeutic_class,
+        medication.dosage,
+        medication.form,
+        medication.presentation,
+        medication.code,
+      ].some((value) => normalizeSearchText(value).includes(search));
+      const matchesCategory = !category
+        || normalizeSearchText(medication.therapeutic_class).includes(category);
+      return matchesSearch && matchesCategory;
+    });
 
-      if (!response.data || response.data.length === 0) {
-        setMeds([]);
-        if (page === 1) {
-          setTotalPages(1);
-        }
-      } else {
-        setMeds(response.data);
-        if (page === 1 && !searchTerm) {
-          setAllMeds(response.data);
-        }
-        if (response.data.length < itemsPerPage) {
-          setTotalPages(page);
-        } else {
-          setTotalPages(Math.max(page + 1, totalPages));
-        }
-      }
-      setCurrentPage(page);
-    } catch (error) {
-      console.error(error);
-      setMeds([]);
-    } finally {
-      setLoading(false);
+    if (sortBy === "name-asc") {
+      filtered.sort((a, b) => a.speciality.localeCompare(b.speciality));
+    } else if (sortBy === "name-desc") {
+      filtered.sort((a, b) => b.speciality.localeCompare(a.speciality));
     }
-  };
 
-  const fetchAllMedications = async () => {
+    return filtered;
+  }, [allMeds, searchTerm, selectedCategory, sortBy]);
+  const totalPages = Math.max(1, Math.ceil(filteredMeds.length / itemsPerPage));
+  const meds = filteredMeds.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  const fetchAllMedications = useCallback(async () => {
     try {
-      setLoading(true);
       const response = await axios.get(`${BASE_URL}/meds/all?offset=0&limit=10000`);
-      if (response.data && response.data.length > 0) {
-        setAllMeds(response.data);
-        return response.data;
+      if (!Array.isArray(response.data)) {
+        throw new Error("Medication request returned an invalid response");
       }
-      return [];
+      setAllMeds(response.data);
     } catch (error) {
-      console.error(error);
-      return [];
+      console.error("Error fetching medications:", error);
+      setLoadError("Failed to load medications.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleSort = (medications: Medication[]) => {
-    if (!medications) return medications;
-    
-    const sorted = [...medications];
-    switch (sortBy) {
-      case "name-asc":
-        return sorted.sort((a, b) => a.speciality.localeCompare(b.speciality));
-      case "name-desc":
-        return sorted.sort((a, b) => b.speciality.localeCompare(a.speciality));
-      default:
-        return sorted;
-    }
-  };
-
-  const handleCategoryFilter = (medications: Medication[]) => {
-    if (!medications || selectedCategory === "all") return medications;
-    
-    return medications.filter(med => 
-      med.therapeutic_class?.toLowerCase().includes(selectedCategory.toLowerCase())
-    );
-  };
-
-  const debouncedSearch = useCallback(
-    debounce((term: string) => {
-      handleSearch(term);
-    }, 300),
-    [allMeds],
-  );
-
-  const handleSearchInput = (value: string) => {
-    setSearchTerm(value);
-    debouncedSearch(value);
-  };
-
-  const handleSearch = (term: string) => {
-    if (!term.trim()) {
-      setFilteredMeds([]);
-      fetchMedications(1);
-      return;
-    }
-
-    if (allMeds && allMeds.length > 0) {
-      let filtered = allMeds.filter(
-        (med) =>
-          med.speciality?.toLowerCase().includes(term.toLowerCase()) ||
-          med.active_substance?.toLowerCase().includes(term.toLowerCase()) ||
-          med.therapeutic_class?.toLowerCase().includes(term.toLowerCase()) ||
-          med.form?.toLowerCase().includes(term.toLowerCase()) ||
-          med.presentation?.toLowerCase().includes(term.toLowerCase()) ||
-          med.code?.toLowerCase().includes(term.toLowerCase()),
-      );
-      
-      // Apply category filter
-      filtered = handleCategoryFilter(filtered);
-      
-      // Apply sorting
-      filtered = handleSort(filtered);
-      
-      setFilteredMeds(filtered);
-      const totalFilteredPages = Math.ceil(filtered.length / itemsPerPage);
-      setTotalPages(totalFilteredPages || 1);
-      setCurrentPage(1);
-      const firstPageFiltered = filtered.slice(0, itemsPerPage);
-      setMeds(firstPageFiltered);
-    }
-  };
-
-  // Handle category change
   const handleCategoryChange = (category: string) => {
     setSelectedCategory(category);
     setCurrentPage(1);
-    
-    if (searchTerm) {
-      handleSearch(searchTerm);
-    } else {
-      // Apply filter to current medications
-      if (allMeds && allMeds.length > 0) {
-        let filtered = handleCategoryFilter(allMeds);
-        filtered = handleSort(filtered);
-        
-        const totalFilteredPages = Math.ceil(filtered.length / itemsPerPage);
-        setTotalPages(totalFilteredPages || 1);
-        
-        const firstPageFiltered = filtered.slice(0, itemsPerPage);
-        setMeds(firstPageFiltered);
-        setFilteredMeds(filtered);
-      }
-    }
   };
 
-  // Handle sort change
   const handleSortChange = (sort: string) => {
     setSortBy(sort);
-    
-    if (searchTerm) {
-      handleSearch(searchTerm);
-    } else if (filteredMeds && filteredMeds.length > 0) {
-      const sorted = handleSort(filteredMeds);
-      setFilteredMeds(sorted);
-      const firstPageSorted = sorted.slice(0, itemsPerPage);
-      setMeds(firstPageSorted);
-    } else if (allMeds && allMeds.length > 0) {
-      let filtered = handleCategoryFilter(allMeds);
-      filtered = handleSort(filtered);
-      
-      const totalFilteredPages = Math.ceil(filtered.length / itemsPerPage);
-      setTotalPages(totalFilteredPages || 1);
-      
-      const firstPageFiltered = filtered.slice(0, itemsPerPage);
-      setMeds(firstPageFiltered);
-      setFilteredMeds(filtered);
-    }
+    setCurrentPage(1);
   };
 
-  function debounce(func: Function, wait: number) {
-    let timeout: NodeJS.Timeout;
-    return function executedFunction(...args: any[]) {
-      const later = () => {
-        clearTimeout(timeout);
-        func(...args);
-      };
-      clearTimeout(timeout);
-      timeout = setTimeout(later, wait);
-    };
-  }
-
-  const handleSearchPagination = (page: number) => {
-    if (searchTerm && filteredMeds) {
-      const startIndex = (page - 1) * itemsPerPage;
-      const endIndex = startIndex + itemsPerPage;
-      const pageData = filteredMeds.slice(startIndex, endIndex);
-      setMeds(pageData);
-      setCurrentPage(page);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    fetchMedications(1);
-    fetchAllMedications();
-    fetchCategories();
-  }, []);
-
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     try {
       const response = await axios.get(`${BASE_URL}/meds/categories/all`);
       if (Array.isArray(response.data)) {
@@ -254,18 +113,24 @@ export default function MedicationsPage() {
     } catch (error) {
       console.error("Error fetching categories:", error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    void fetchAllMedications();
+    void fetchCategories();
+  }, [fetchAllMedications, fetchCategories]);
 
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= totalPages && page !== currentPage) {
       window.scrollTo({ top: 0, behavior: "smooth" });
-      
-      if (searchTerm) {
-        handleSearchPagination(page);
-      } else {
-        fetchMedications(page);
-      }
+      setCurrentPage(page);
     }
+  };
+
+  const handleSearchInput = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
   };
 
   const generatePageNumbers = () => {
@@ -339,7 +204,7 @@ export default function MedicationsPage() {
             <button
               onClick={() => {
                 setSearchTerm("");
-                handleSearch("");
+                setCurrentPage(1);
               }}
               className="ml-1 text-teal-600 hover:text-teal-800"
             >
@@ -367,7 +232,11 @@ export default function MedicationsPage() {
               className="bg-gray-200 animate-pulse rounded-lg h-64"
             ></div>
           ))
-        ) : meds && meds.length > 0 ? (
+        ) : loadError ? (
+          <div className="col-span-full text-center py-12">
+            <p className="text-red-600">{loadError}</p>
+          </div>
+        ) : meds.length > 0 ? (
           meds.map((med) => (
             <MedicationCard
               key={med.id}
