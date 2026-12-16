@@ -38,9 +38,20 @@ type PharmacyService interface {
 	UpdateService(ctx context.Context, id int32, p *schemas.Pharmacy) (*schemas.Pharmacy, error)
 	GetClosestService(ctx context.Context, c schemas.Coordinates, medId int32) (*float64, *schemas.Pharmacy, error)
 	GetAllService(ctx context.Context) ([]models.Pharmacy, error)
+	SearchAssistantService(ctx context.Context, query, city string, latitude, longitude *float64, limit int32) ([]models.AssistantMedicationMatch, []models.AssistantPharmacyResult, error)
 	ListStockService(ctx context.Context, pharmacyId int32) ([]models.StockItem, error)
 	UpsertStockService(ctx context.Context, pharmacyId, medicationId, quantity int32) (*models.StockItem, error)
 	DeleteStockService(ctx context.Context, pharmacyId, medicationId int32) error
+}
+
+func (s *pharmacyService) SearchAssistantService(
+	ctx context.Context,
+	query string,
+	city string,
+	latitude, longitude *float64,
+	limit int32,
+) ([]models.AssistantMedicationMatch, []models.AssistantPharmacyResult, error) {
+	return s.pharmaryRepo.SearchForAssistant(ctx, query, strings.TrimSpace(city), latitude, longitude, limit)
 }
 
 type pharmacyService struct {
