@@ -1,0 +1,364 @@
+{
+  "sourceLanguage": "fr",
+  "sourceText": "FAQ – QAYEN Health Tech (pour Aya)  1.\tÀ propos de QAYEN Health Tech  Q1. Qu'est-ce que QAYEN Health Tech ? QAYEN Health Tech est une plateforme digitale intelligente qui connecte les différents acteurs de l'écosystème pharmaceutique et de la santé : patients, pharmacies, médecins, distributeurs, compagnies d'assurance et institutions publiques. Notre objectif est de faciliter l'accès aux médicaments, d'améliorer leur disponibilité et d'optimiser la gestion de la chaîne d'approvisionnement pharmaceutique.  Q2. Quelle est la mission de QAYEN Health Tech ? Notre mission est de rendre l'accès aux médicaments plus simple, plus transparent et plus efficace grâce aux technologies numériques et à l'intelligence artificielle.  Q3. QAYEN Health Tech est-elle uniquement une application pour rechercher des médicaments ? Non. La recherche de médicaments est l'un de nos services, mais QAYEN Health Tech va beaucoup plus loin. La plateforme propose un écosystème intégré permettant la gestion des stocks, les réservations, les commandes, la prescription digitale, le suivi des demandes et l'analyse des données de santé.  Q4. À qui s'adresse QAYEN Health Tech ? QAYEN Health Tech s'adresse à plusieurs catégories d'utilisateurs : •\tLes patients qui souhaitent trouver et réserver leurs médicaments. •\tLes pharmaciens qui souhaitent optimiser la gestion de leur officine. •\tLes médecins qui souhaitent faciliter la prescription et accéder à des informations fiables sur les médicaments. •\tLes distributeurs et laboratoires pharmaceutiques qui souhaitent optimiser leur approvisionnement. •\tLes assurances et mutuelles qui souhaitent faciliter la gestion des prestations pharmaceutiques. •\tLes institutions publiques qui souhaitent disposer d'une meilleure visibilité sur la disponibilité des médicaments.  Q5. QAYEN Health Tech est-elle disponible partout au Maroc ? Notre ambition est de déployer progressivement la plateforme à l'échelle nationale. La disponibilité des services dans chaque région dépendra de l'intégration des pharmacies et des partenaires locaux.  2. Pour les patients  Q6. Comment puis-je rechercher un médicament sur QAYEN Health Tech ? Vous pourrez rechercher un médicament en indiquant son nom ou sa référence. La plateforme vous permettra de consulter les pharmacies partenaires proposant ce médicament, sous réserve de la disponibilité et de l'actualisation de leurs stocks.  Q7. Comment savoir si un médicament est disponible ? QAYEN Health Tech centralise les informations de disponibilité communiquées par les pharmacies partenaires. La fiabilité des informations affichées dépendra de la fréquence de mise à jour ou de synchronisation des stocks. La pharmacie pourra confirmer la disponibilité réelle du médicament.  Q8. Puis-je réserver un médicament en ligne ? Oui, lorsque ce service est activé auprès d'une pharmacie partenaire, vous pourrez soumettre une demande de réservation. La pharmacie devra confirmer la disponibilité et valider la réservation. Q9. Puis-je commander mes médicaments directement depuis QAYEN Health Tech ? La plateforme permettra de transmettre des demandes de commande aux pharmacies partenaires, selon les services disponibles et les exigences réglementaires applicables. La validation de la demande et la délivrance du médicament restent sous la responsabilité du pharmacien.  Q10. Que faire si mon médicament est indisponible ? QAYEN Health Tech pourra vous aider à identifier d'autres pharmacies partenaires susceptibles de disposer du médicament. Des informations sur d'éventuelles alternatives pourront également être proposées, mais tout changement de traitement ou de médicament doit être validé par un professionnel de santé habilité.  Q11. Puis-je rechercher un médicament avec mon ordonnance ? La plateforme a vocation à faciliter la gestion des ordonnances et les demandes auprès des pharmacies partenaires. Les modalités de dépôt, de vérification et de traitement dépendront des fonctionnalités disponibles et de la réglementation en vigueur.  Q12. Puis-je consulter l'historique de mes réservations et commandes ? Les fonctionnalités de compte patient permettront progressivement de retrouver et suivre les demandes effectuées via la plateforme, selon les services activés.  Q13. QAYEN Health Tech peut-elle me conseiller sur les médicaments ? QAYEN Health Tech pourra fournir des informations générales sur les médicaments, leurs indications autorisées, leurs précautions d'emploi et leurs effets secondaires à partir de sources fiables. Ces informations ne remplacent pas l'avis d'un médecin ou d'un pharmacien et ne constituent pas un diagnostic.  3. Pour les pharmacies  Q14. Comment une pharmacie peut-elle rejoindre QAYEN Health Tech ? Les pharmacies intéressées pourront soumettre une demande d'inscription afin d'intégrer le réseau de partenaires QAYEN Health Tech. Après vérification et validation, elles pourront accéder aux services correspondant à leur profil.  Q15. Quels avantages QAYEN Health Tech apporte-t-elle aux pharmacies ? QAYEN Health Tech aide les pharmacies à : •\tDigitaliser et simplifier la gestion de leurs stocks. •\tAméliorer la visibilité sur les médicaments disponibles. •\tRecevoir et gérer les demandes de réservation. •\tFaciliter le traitement des commandes. •\tRecevoir des alertes lorsque les stocks atteignent les seuils définis. •\tAnalyser les ventes et anticiper les besoins. •\tOptimiser leurs relations avec les distributeurs.  Q16. Est-ce que QAYEN Health Tech permet une gestion automatique des stocks ? La solution prévoit des outils de gestion et de suivi des stocks, ainsi que des alertes configurables selon les seuils définis par chaque pharmacie. La synchronisation automatique dépendra de la compatibilité des logiciels et des systèmes connectés.  Q17. Comment les pharmacies reçoivent-elles les demandes des patients ? Les demandes pourront être transmises directement à leur espace professionnel, avec des notifications permettant de les consulter, de confirmer la disponibilité et de gérer les réservations.     Q18. QAYEN Health Tech permet-elle de commander automatiquement auprès des distributeurs ? QAYEN Health Tech prévoit la génération de propositions de commandes en fonction des niveaux de stock et des besoins estimés. Le pharmacien garde le contrôle du processus et doit valider chaque proposition avant sa transmission au distributeur.  4. Pour les médecins  Q19. Quels services QAYEN Health Tech propose-t-elle aux médecins ? La plateforme ambitionne de faciliter la prescription numérique, l'accès aux informations sur les médicaments et la consultation de leur disponibilité auprès des pharmacies partenaires.  Q20. Comment fonctionne l'assistant médical basé sur l'intelligence artificielle ? L'assistant pourra aider les professionnels de santé à consulter des informations sur les médicaments, leurs interactions potentielles, leurs précautions d'emploi et leurs effets secondaires. Il sera conçu comme un outil d'aide à la décision et ne se substituera jamais au jugement clinique.  Q21. L'assistant IA peut-il remplacer une consultation médicale ? Non. L'intelligence artificielle de QAYEN Health Tech est un outil d'information et d'assistance. Elle ne remplace pas l'expertise, le diagnostic ou la décision d'un professionnel de santé.  5. Pour les distributeurs et laboratoires  Q22. Quels avantages QAYEN Health Tech offre-t-elle aux distributeurs ? La plateforme vise à faciliter la réception et le suivi des commandes des pharmacies, à améliorer la visibilité sur la demande et à optimiser la planification des approvisionnements.  Q23. QAYEN Health Tech aide-t-elle à anticiper les pénuries de médicaments ? Oui. Grâce à l'analyse des données de disponibilité, des commandes et des tendances de consommation, QAYEN Health Tech ambitionne de développer des outils prédictifs permettant d'identifier les risques de rupture et d'améliorer l'anticipation des besoins.  6. Pour les assurances et institutions publiques  Q24. QAYEN Health Tech peut-elle être connectée aux assurances et mutuelles ? Oui. La plateforme prévoit des possibilités d'intégration avec les organismes d'assurance afin de faciliter la vérification des droits, le traitement des prestations pharmaceutiques et le suivi des remboursements, sous réserve d'accords et d'intégrations techniques.  Q25. Comment QAYEN Health Tech peut-elle contribuer au système de santé marocain ? En centralisant et en analysant des données pertinentes sur la disponibilité et la demande de médicaments, QAYEN Health Tech ambitionne d'aider les institutions publiques à mieux comprendre les besoins régionaux, anticiper les pénuries et soutenir la planification de la chaîne d'approvisionnement pharmaceutique.  Q26. Le ministère de la Santé aura-t-il accès aux données de la plateforme ? Des tableaux de bord institutionnels pourront être proposés aux organismes autorisés, avec des données agrégées et des accès encadrés selon les autorisations, les accords de partenariat et les exigences de confidentialité.        7. Sécurité et confidentialité  Q27. Mes données personnelles sont-elles protégées ? La protection des données personnelles et des informations de santé constitue une priorité pour QAYEN Health Tech. La plateforme est conçue avec une approche de sécurité et de confidentialité, conformément aux exigences légales applicables au Maroc.  Q28. Qui peut consulter mes informations médicales ? L'accès aux informations personnelles et médicales devra être limité aux personnes autorisées, selon leur rôle et les finalités prévues. Les modalités précises d'accès, de gestion des consentements et de protection des données seront définies conformément à la réglementation applicable.  FAQ – Partie 2  QAYEN Health Tech – Espace Professionnels et Partenaires  Pharmacies  Q1. Dois-je changer mon logiciel actuel pour utiliser QAYEN Health Tech ? L'objectif est de faciliter l'intégration avec les outils de gestion existants lorsque cela est techniquement possible. Les modalités seront étudiées selon le système utilisé par chaque pharmacie.  Q2. Qui contrôle les informations de stock affichées ? La pharmacie reste responsable de l'exactitude des informations relatives à ses stocks. QAYEN Health Tech fournit les outils nécessaires à leur mise à jour et à leur synchronisation.  Q3. Puis-je refuser une réservation ? Oui. Chaque demande reste soumise à la confirmation de la pharmacie, notamment pour vérifier la disponibilité réelle du produit.  Q4. Puis-je définir mes propres seuils d'alerte ? La solution prévoit des seuils configurables afin que chaque pharmacie puisse adapter les alertes à ses besoins.  Q5. Comment sont gérées les commandes auprès des distributeurs ? Le système peut générer des propositions de commandes à partir des besoins estimés. Le pharmacien vérifie et valide chaque commande avant son envoi.  Médecins  Q6. Puis-je accéder aux informations de disponibilité des médicaments ? Oui, selon les fonctionnalités activées et les accès autorisés, les professionnels pourront consulter les informations de disponibilité communiquées par les pharmacies partenaires.  Q7. L'assistant IA peut-il suggérer une alternative thérapeutique ? Il pourra présenter des informations sur des options pertinentes, lorsque les données sont disponibles. Toute substitution ou modification de prescription devra respecter les règles applicables et relever de la décision du professionnel habilité.      Distributeurs et laboratoires  Q8. Comment intégrer mon entreprise à QAYEN Health Tech ? Les distributeurs et laboratoires intéressés pourront contacter notre équipe pour étudier les possibilités de partenariat, d'intégration de catalogue et de connexion des systèmes de commande.  Q9. Quels indicateurs pourrai-je consulter ? Selon les accords et les droits d'accès, des indicateurs agrégés pourront concerner les tendances de demande, les commandes, les besoins régionaux et les prévisions d'approvisionnement.   Institutions et assurances  Q10. QAYEN Health Tech propose-t-elle des tableaux de bord analytiques ? Oui. La plateforme prévoit des tableaux de bord adaptés aux besoins des organismes partenaires, avec des indicateurs pertinents et des niveaux d'accès contrôlés.  Q11. Peut-on intégrer les systèmes informatiques existants ? Des intégrations pourront être étudiées via des interfaces techniques sécurisées, selon la compatibilité des systèmes, les autorisations et les accords de partenariat.  Q12. Comment devenir partenaire institutionnel de QAYEN Health Tech ? Les organismes intéressés peuvent contacter l'équipe QAYEN Health Tech pour discuter des besoins, des objectifs communs et des possibilités de collaboration.                   QAYEN Health Tech – Base de connaissances du chatbot (pour Aya)  INTENTION 1 – Recherche de médicaments Utilisateur : Je cherche un médicament. Assistant : Bien sûr ! Je peux vous aider à rechercher un médicament auprès des pharmacies partenaires de QAYEN Health Tech. Quel est le nom du médicament que vous recherchez ?  Utilisateur : Est-ce que vous avez [nom du médicament] ? Assistant : Je peux vous aider à vérifier sa disponibilité auprès des pharmacies partenaires. Dans quelle ville ou quel quartier souhaitez-vous le rechercher ?  Utilisateur : Je veux savoir quelle pharmacie en dispose. Assistant : Je vais rechercher les pharmacies partenaires qui ont communiqué une disponibilité pour ce médicament. Les informations affichées sont indicatives jusqu'à confirmation par la pharmacie.  Utilisateur : Le médicament est indisponible. Que faire ? Assistant : Je peux vous aider à rechercher d'autres pharmacies partenaires. Vous pouvez également demander conseil à votre pharmacien ou à votre médecin concernant les alternatives possibles. Ne modifiez pas votre traitement sans avis professionnel.  INTENTION 2 – Réservation et commande Utilisateur : Comment réserver un médicament ? Assistant : Lorsque le service est disponible, vous pouvez sélectionner une pharmacie partenaire, soumettre une demande de réservation et attendre sa confirmation. La pharmacie vérifiera le stock avant de valider votre demande.  Utilisateur : Puis-je commander en ligne ? Assistant : QAYEN Health Tech permet de faciliter les demandes de commande auprès des pharmacies partenaires lorsque ce service est activé. La délivrance des médicaments reste soumise aux exigences réglementaires et à la validation du pharmacien.  Utilisateur : Comment savoir si ma réservation est confirmée ? Assistant : Vous pourrez consulter le statut de votre demande dans votre espace personnel ou recevoir une notification lorsque la pharmacie aura traité votre réservation.  Utilisateur : Puis-je annuler une réservation ? Assistant : Les possibilités d'annulation dépendront du statut de votre réservation et des conditions de la pharmacie. Consultez votre espace personnel ou contactez directement la pharmacie concernée.  INTENTION 3 – Ordonnance et prescription Utilisateur : Puis-je envoyer mon ordonnance sur QAYEN Health Tech ? Assistant : La plateforme a vocation à faciliter la transmission et la gestion des ordonnances selon les fonctionnalités disponibles. Les prescriptions seront traitées conformément aux règles applicables.  Utilisateur : Puis-je renouveler mon ordonnance ? Assistant : Le renouvellement dépend de votre prescription et des règles médicales et réglementaires applicables. Veuillez consulter votre médecin ou votre pharmacien.     Utilisateur : Puis-je remplacer un médicament prescrit par un autre ? Assistant : Toute substitution doit respecter les règles applicables et être validée par un professionnel habilité. Je peux vous aider à identifier les pharmacies disposant du médicament prescrit.  INTENTION 4 – Informations sur les médicaments Utilisateur : À quoi sert ce médicament ? Assistant : Je peux vous présenter des informations générales sur ce médicament, notamment ses indications, ses précautions d'emploi et ses effets secondaires, à partir de sources médicales fiables. Pour un conseil adapté à votre situation, veuillez consulter un professionnel de santé.  Utilisateur : Quels sont les effets secondaires ? Assistant : Les effets secondaires varient selon le médicament et la personne. Indiquez-moi le nom du médicament et je pourrai vous orienter vers des informations générales fiables.  Utilisateur : Puis-je prendre deux médicaments ensemble ? Assistant : Les interactions médicamenteuses peuvent présenter des risques. Je vous recommande de vérifier cette association auprès de votre médecin ou pharmacien avant de prendre les médicaments ensemble.  INTENTION 5 – Inscription et compte patient Utilisateur : Comment créer un compte ? Assistant : Vous pourrez créer votre compte depuis la rubrique Inscription du site en renseignant les informations demandées et en suivant les étapes de vérification.  Utilisateur : J'ai oublié mon mot de passe. Assistant : Utilisez l'option « Mot de passe oublié » sur la page de connexion. Vous recevrez les instructions nécessaires pour réinitialiser votre mot de passe.  Utilisateur : Mes informations personnelles sont-elles sécurisées ? Assistant : La protection de vos données personnelles et médicales est une priorité pour QAYEN Health Tech. L'accès aux informations est encadré par des mesures de sécurité et les exigences légales applicables.  INTENTION 6 – Pharmacies Utilisateur : Je suis pharmacien. Comment rejoindre QAYEN Health Tech ? Assistant : Bienvenue ! QAYEN Health Tech accompagne les pharmacies dans la digitalisation de leur gestion, la visibilité de leurs stocks et la gestion des demandes de réservation et de commande. Vous pouvez soumettre une demande de partenariat via notre formulaire professionnel.  Utilisateur : Quels sont les avantages pour ma pharmacie ? Assistant : Vous pourrez bénéficier de fonctionnalités telles que : •\tGestion et suivi des stocks. •\tAlertes de réapprovisionnement. •\tVisibilité auprès des patients. •\tGestion des réservations. •\tPréparation des commandes fournisseurs. •\tAnalyse des ventes et des besoins.  Utilisateur : Est-ce que je peux continuer à utiliser mon logiciel actuel ? Assistant : QAYEN Health Tech souhaite faciliter l'intégration avec les logiciels existants lorsque cela est techniquement possible. Notre équipe pourra étudier la compatibilité de votre système.   Utilisateur : Combien coûte l'inscription ? Assistant : Les conditions tarifaires et les offres professionnelles seront communiquées par notre équipe commerciale. Souhaitez-vous être contacté pour recevoir plus d'informations ?  INTENTION 7 – Médecins Utilisateur : Je suis médecin. Comment utiliser QAYEN Health Tech ? Assistant : QAYEN Health Tech ambitionne de proposer aux médecins des outils digitaux facilitant la prescription, l'accès aux informations sur les médicaments et la consultation de leur disponibilité.  Utilisateur : L'intelligence artificielle peut-elle m'aider dans mes prescriptions ? Assistant : L'assistant IA est conçu pour faciliter l'accès à l'information sur les médicaments, leurs interactions et leurs précautions d'emploi. Il s'agit d'un outil d'aide à la décision qui ne remplace pas votre expertise médicale.  Utilisateur : Comment devenir partenaire ? Assistant : Vous pouvez soumettre une demande via notre espace professionnel. Notre équipe vous accompagnera dans les démarches d'intégration.   INTENTION 8 – Distributeurs et laboratoires Utilisateur : Je représente un distributeur pharmaceutique. Comment collaborer avec QAYEN Health Tech ? Assistant : QAYEN Health Tech souhaite connecter les pharmacies et les distributeurs afin de faciliter la gestion des commandes, améliorer la visibilité sur la demande et optimiser l'approvisionnement. Nous serions ravis d'étudier une collaboration avec votre entreprise.  Utilisateur : Quels avantages pour les laboratoires ? Assistant : La plateforme ambitionne de fournir des indicateurs agrégés sur les tendances de demande, la disponibilité des produits et les besoins du marché afin d'aider à améliorer la planification et la distribution.  INTENTION 9 – Assurances et institutions publiques Utilisateur : QAYEN Health Tech travaille-t-elle avec les assurances ? Assistant : QAYEN Health Tech prévoit des intégrations avec les organismes d'assurance pour faciliter la vérification des couvertures et le traitement des prestations pharmaceutiques. Ces services dépendront des partenariats et intégrations disponibles.  Utilisateur : Quel est l'intérêt de QAYEN Health Tech pour le ministère de la Santé ? Assistant : QAYEN Health Tech ambitionne de fournir des outils d'analyse et de prévision permettant de mieux comprendre la disponibilité des médicaments, d'anticiper les besoins régionaux et de contribuer à une meilleure gestion de la chaîne d'approvisionnement pharmaceutique.  Utilisateur : Comment devenir partenaire institutionnel ? Assistant : Nous vous invitons à contacter notre équipe pour organiser un échange et étudier les possibilités de partenariat institutionnel.  INTENTION 10 – Contact et assistance Utilisateur : Je souhaite contacter QAYEN Health Tech. Assistant : Avec plaisir ! Pourriez-vous préciser la nature de votre demande ? •\tAssistance technique. •\tPartenariat professionnel. •\tDemande d'information. •\tProposition de collaboration. •\tAutre demande.  Utilisateur : Je n'ai pas trouvé la réponse à ma question. Assistant : Je suis désolé de ne pas avoir pu répondre précisément à votre demande. Je peux vous orienter vers notre équipe afin qu'un membre de QAYEN Health Tech puisse vous apporter une réponse adaptée.  Fallback response: Merci pour votre message. Je ne dispose pas encore d'une réponse suffisamment fiable à cette question. Pour éviter de vous communiquer une information incorrecte, je vous propose de contacter notre équipe QAYEN Health Tech.",
+  "faqs": [
+    {
+      "id": "faq-1",
+      "question": "Qu'est-ce que QAYEN Health Tech?",
+      "answer": "QAYEN Health Tech est une plateforme digitale intelligente qui connecte les différents acteurs de l'écosystème pharmaceutique et de la santé : patients, pharmacies, médecins, distributeurs, compagnies d'assurance et institutions publiques. Notre objectif est de faciliter l'accès aux médicaments, d'améliorer leur disponibilité et d'optimiser la gestion de la chaîne d'approvisionnement pharmaceutique."
+    },
+    {
+      "id": "faq-2",
+      "question": "Quelle est la mission de QAYEN Health Tech?",
+      "answer": "Notre mission est de rendre l'accès aux médicaments plus simple, plus transparent et plus efficace grâce aux technologies numériques et à l'intelligence artificielle."
+    },
+    {
+      "id": "faq-3",
+      "question": "QAYEN Health Tech est-elle uniquement une application pour rechercher des médicaments?",
+      "answer": "Non. La recherche de médicaments est l'un de nos services, mais QAYEN Health Tech va beaucoup plus loin. La plateforme propose un écosystème intégré permettant la gestion des stocks, les réservations, les commandes, la prescription digitale, le suivi des demandes et l'analyse des données de santé."
+    },
+    {
+      "id": "faq-4",
+      "question": "À qui s'adresse QAYEN Health Tech?",
+      "answer": "QAYEN Health Tech s'adresse à plusieurs catégories d'utilisateurs : •\tLes patients qui souhaitent trouver et réserver leurs médicaments. •\tLes pharmaciens qui souhaitent optimiser la gestion de leur officine. •\tLes médecins qui souhaitent faciliter la prescription et accéder à des informations fiables sur les médicaments. •\tLes distributeurs et laboratoires pharmaceutiques qui souhaitent optimiser leur approvisionnement. •\tLes assurances et mutuelles qui souhaitent faciliter la gestion des prestations pharmaceutiques. •\tLes institutions publiques qui souhaitent disposer d'une meilleure visibilité sur la disponibilité des médicaments."
+    },
+    {
+      "id": "faq-5",
+      "question": "QAYEN Health Tech est-elle disponible partout au Maroc?",
+      "answer": "Notre ambition est de déployer progressivement la plateforme à l'échelle nationale. La disponibilité des services dans chaque région dépendra de l'intégration des pharmacies et des partenaires locaux.  2. Pour les patients"
+    },
+    {
+      "id": "faq-6",
+      "question": "Comment puis-je rechercher un médicament sur QAYEN Health Tech?",
+      "answer": "Vous pourrez rechercher un médicament en indiquant son nom ou sa référence. La plateforme vous permettra de consulter les pharmacies partenaires proposant ce médicament, sous réserve de la disponibilité et de l'actualisation de leurs stocks."
+    },
+    {
+      "id": "faq-7",
+      "question": "Comment savoir si un médicament est disponible?",
+      "answer": "QAYEN Health Tech centralise les informations de disponibilité communiquées par les pharmacies partenaires. La fiabilité des informations affichées dépendra de la fréquence de mise à jour ou de synchronisation des stocks. La pharmacie pourra confirmer la disponibilité réelle du médicament."
+    },
+    {
+      "id": "faq-8",
+      "question": "Puis-je réserver un médicament en ligne?",
+      "answer": "Oui, lorsque ce service est activé auprès d'une pharmacie partenaire, vous pourrez soumettre une demande de réservation. La pharmacie devra confirmer la disponibilité et valider la réservation."
+    },
+    {
+      "id": "faq-9",
+      "question": "Puis-je commander mes médicaments directement depuis QAYEN Health Tech?",
+      "answer": "La plateforme permettra de transmettre des demandes de commande aux pharmacies partenaires, selon les services disponibles et les exigences réglementaires applicables. La validation de la demande et la délivrance du médicament restent sous la responsabilité du pharmacien."
+    },
+    {
+      "id": "faq-10",
+      "question": "Que faire si mon médicament est indisponible?",
+      "answer": "QAYEN Health Tech pourra vous aider à identifier d'autres pharmacies partenaires susceptibles de disposer du médicament. Des informations sur d'éventuelles alternatives pourront également être proposées, mais tout changement de traitement ou de médicament doit être validé par un professionnel de santé habilité."
+    },
+    {
+      "id": "faq-11",
+      "question": "Puis-je rechercher un médicament avec mon ordonnance?",
+      "answer": "La plateforme a vocation à faciliter la gestion des ordonnances et les demandes auprès des pharmacies partenaires. Les modalités de dépôt, de vérification et de traitement dépendront des fonctionnalités disponibles et de la réglementation en vigueur."
+    },
+    {
+      "id": "faq-12",
+      "question": "Puis-je consulter l'historique de mes réservations et commandes?",
+      "answer": "Les fonctionnalités de compte patient permettront progressivement de retrouver et suivre les demandes effectuées via la plateforme, selon les services activés."
+    },
+    {
+      "id": "faq-13",
+      "question": "QAYEN Health Tech peut-elle me conseiller sur les médicaments?",
+      "answer": "QAYEN Health Tech pourra fournir des informations générales sur les médicaments, leurs indications autorisées, leurs précautions d'emploi et leurs effets secondaires à partir de sources fiables. Ces informations ne remplacent pas l'avis d'un médecin ou d'un pharmacien et ne constituent pas un diagnostic.  3. Pour les pharmacies"
+    },
+    {
+      "id": "faq-14",
+      "question": "Comment une pharmacie peut-elle rejoindre QAYEN Health Tech?",
+      "answer": "Les pharmacies intéressées pourront soumettre une demande d'inscription afin d'intégrer le réseau de partenaires QAYEN Health Tech. Après vérification et validation, elles pourront accéder aux services correspondant à leur profil."
+    },
+    {
+      "id": "faq-15",
+      "question": "Quels avantages QAYEN Health Tech apporte-t-elle aux pharmacies?",
+      "answer": "QAYEN Health Tech aide les pharmacies à : •\tDigitaliser et simplifier la gestion de leurs stocks. •\tAméliorer la visibilité sur les médicaments disponibles. •\tRecevoir et gérer les demandes de réservation. •\tFaciliter le traitement des commandes. •\tRecevoir des alertes lorsque les stocks atteignent les seuils définis. •\tAnalyser les ventes et anticiper les besoins. •\tOptimiser leurs relations avec les distributeurs."
+    },
+    {
+      "id": "faq-16",
+      "question": "Est-ce que QAYEN Health Tech permet une gestion automatique des stocks?",
+      "answer": "La solution prévoit des outils de gestion et de suivi des stocks, ainsi que des alertes configurables selon les seuils définis par chaque pharmacie. La synchronisation automatique dépendra de la compatibilité des logiciels et des systèmes connectés."
+    },
+    {
+      "id": "faq-17",
+      "question": "Comment les pharmacies reçoivent-elles les demandes des patients?",
+      "answer": "Les demandes pourront être transmises directement à leur espace professionnel, avec des notifications permettant de les consulter, de confirmer la disponibilité et de gérer les réservations."
+    },
+    {
+      "id": "faq-18",
+      "question": "QAYEN Health Tech permet-elle de commander automatiquement auprès des distributeurs?",
+      "answer": "QAYEN Health Tech prévoit la génération de propositions de commandes en fonction des niveaux de stock et des besoins estimés. Le pharmacien garde le contrôle du processus et doit valider chaque proposition avant sa transmission au distributeur.  4. Pour les médecins"
+    },
+    {
+      "id": "faq-19",
+      "question": "Quels services QAYEN Health Tech propose-t-elle aux médecins?",
+      "answer": "La plateforme ambitionne de faciliter la prescription numérique, l'accès aux informations sur les médicaments et la consultation de leur disponibilité auprès des pharmacies partenaires."
+    },
+    {
+      "id": "faq-20",
+      "question": "Comment fonctionne l'assistant médical basé sur l'intelligence artificielle?",
+      "answer": "L'assistant pourra aider les professionnels de santé à consulter des informations sur les médicaments, leurs interactions potentielles, leurs précautions d'emploi et leurs effets secondaires. Il sera conçu comme un outil d'aide à la décision et ne se substituera jamais au jugement clinique."
+    },
+    {
+      "id": "faq-21",
+      "question": "L'assistant IA peut-il remplacer une consultation médicale?",
+      "answer": "Non. L'intelligence artificielle de QAYEN Health Tech est un outil d'information et d'assistance. Elle ne remplace pas l'expertise, le diagnostic ou la décision d'un professionnel de santé.  5. Pour les distributeurs et laboratoires"
+    },
+    {
+      "id": "faq-22",
+      "question": "Quels avantages QAYEN Health Tech offre-t-elle aux distributeurs?",
+      "answer": "La plateforme vise à faciliter la réception et le suivi des commandes des pharmacies, à améliorer la visibilité sur la demande et à optimiser la planification des approvisionnements."
+    },
+    {
+      "id": "faq-23",
+      "question": "QAYEN Health Tech aide-t-elle à anticiper les pénuries de médicaments?",
+      "answer": "Oui. Grâce à l'analyse des données de disponibilité, des commandes et des tendances de consommation, QAYEN Health Tech ambitionne de développer des outils prédictifs permettant d'identifier les risques de rupture et d'améliorer l'anticipation des besoins.  6. Pour les assurances et institutions publiques"
+    },
+    {
+      "id": "faq-24",
+      "question": "QAYEN Health Tech peut-elle être connectée aux assurances et mutuelles?",
+      "answer": "Oui. La plateforme prévoit des possibilités d'intégration avec les organismes d'assurance afin de faciliter la vérification des droits, le traitement des prestations pharmaceutiques et le suivi des remboursements, sous réserve d'accords et d'intégrations techniques."
+    },
+    {
+      "id": "faq-25",
+      "question": "Comment QAYEN Health Tech peut-elle contribuer au système de santé marocain?",
+      "answer": "En centralisant et en analysant des données pertinentes sur la disponibilité et la demande de médicaments, QAYEN Health Tech ambitionne d'aider les institutions publiques à mieux comprendre les besoins régionaux, anticiper les pénuries et soutenir la planification de la chaîne d'approvisionnement pharmaceutique."
+    },
+    {
+      "id": "faq-26",
+      "question": "Le ministère de la Santé aura-t-il accès aux données de la plateforme?",
+      "answer": "Des tableaux de bord institutionnels pourront être proposés aux organismes autorisés, avec des données agrégées et des accès encadrés selon les autorisations, les accords de partenariat et les exigences de confidentialité.        7. Sécurité et confidentialité"
+    },
+    {
+      "id": "faq-27",
+      "question": "Mes données personnelles sont-elles protégées?",
+      "answer": "La protection des données personnelles et des informations de santé constitue une priorité pour QAYEN Health Tech. La plateforme est conçue avec une approche de sécurité et de confidentialité, conformément aux exigences légales applicables au Maroc."
+    },
+    {
+      "id": "faq-28",
+      "question": "Qui peut consulter mes informations médicales?",
+      "answer": "L'accès aux informations personnelles et médicales devra être limité aux personnes autorisées, selon leur rôle et les finalités prévues. Les modalités précises d'accès, de gestion des consentements et de protection des données seront définies conformément à la réglementation applicable.  FAQ – Partie 2  QAYEN Health Tech – Espace Professionnels et Partenaires  Pharmacies"
+    },
+    {
+      "id": "faq-29",
+      "question": "Dois-je changer mon logiciel actuel pour utiliser QAYEN Health Tech?",
+      "answer": "L'objectif est de faciliter l'intégration avec les outils de gestion existants lorsque cela est techniquement possible. Les modalités seront étudiées selon le système utilisé par chaque pharmacie."
+    },
+    {
+      "id": "faq-30",
+      "question": "Qui contrôle les informations de stock affichées?",
+      "answer": "La pharmacie reste responsable de l'exactitude des informations relatives à ses stocks. QAYEN Health Tech fournit les outils nécessaires à leur mise à jour et à leur synchronisation."
+    },
+    {
+      "id": "faq-31",
+      "question": "Puis-je refuser une réservation?",
+      "answer": "Oui. Chaque demande reste soumise à la confirmation de la pharmacie, notamment pour vérifier la disponibilité réelle du produit."
+    },
+    {
+      "id": "faq-32",
+      "question": "Puis-je définir mes propres seuils d'alerte?",
+      "answer": "La solution prévoit des seuils configurables afin que chaque pharmacie puisse adapter les alertes à ses besoins."
+    },
+    {
+      "id": "faq-33",
+      "question": "Comment sont gérées les commandes auprès des distributeurs?",
+      "answer": "Le système peut générer des propositions de commandes à partir des besoins estimés. Le pharmacien vérifie et valide chaque commande avant son envoi.  Médecins"
+    },
+    {
+      "id": "faq-34",
+      "question": "Puis-je accéder aux informations de disponibilité des médicaments?",
+      "answer": "Oui, selon les fonctionnalités activées et les accès autorisés, les professionnels pourront consulter les informations de disponibilité communiquées par les pharmacies partenaires."
+    },
+    {
+      "id": "faq-35",
+      "question": "L'assistant IA peut-il suggérer une alternative thérapeutique?",
+      "answer": "Il pourra présenter des informations sur des options pertinentes, lorsque les données sont disponibles. Toute substitution ou modification de prescription devra respecter les règles applicables et relever de la décision du professionnel habilité.      Distributeurs et laboratoires"
+    },
+    {
+      "id": "faq-36",
+      "question": "Comment intégrer mon entreprise à QAYEN Health Tech?",
+      "answer": "Les distributeurs et laboratoires intéressés pourront contacter notre équipe pour étudier les possibilités de partenariat, d'intégration de catalogue et de connexion des systèmes de commande."
+    },
+    {
+      "id": "faq-37",
+      "question": "Quels indicateurs pourrai-je consulter?",
+      "answer": "Selon les accords et les droits d'accès, des indicateurs agrégés pourront concerner les tendances de demande, les commandes, les besoins régionaux et les prévisions d'approvisionnement.   Institutions et assurances"
+    },
+    {
+      "id": "faq-38",
+      "question": "QAYEN Health Tech propose-t-elle des tableaux de bord analytiques?",
+      "answer": "Oui. La plateforme prévoit des tableaux de bord adaptés aux besoins des organismes partenaires, avec des indicateurs pertinents et des niveaux d'accès contrôlés."
+    },
+    {
+      "id": "faq-39",
+      "question": "Peut-on intégrer les systèmes informatiques existants?",
+      "answer": "Des intégrations pourront être étudiées via des interfaces techniques sécurisées, selon la compatibilité des systèmes, les autorisations et les accords de partenariat."
+    },
+    {
+      "id": "faq-40",
+      "question": "Comment devenir partenaire institutionnel de QAYEN Health Tech?",
+      "answer": "Les organismes intéressés peuvent contacter l'équipe QAYEN Health Tech pour discuter des besoins, des objectifs communs et des possibilités de collaboration.                   QAYEN Health Tech – Base de connaissances du chatbot (pour Aya)"
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "dialogue-1",
+      "question": "Je cherche un médicament.",
+      "answer": "Bien sûr ! Je peux vous aider à rechercher un médicament auprès des pharmacies partenaires de QAYEN Health Tech. Quel est le nom du médicament que vous recherchez ?"
+    },
+    {
+      "id": "dialogue-2",
+      "question": "Est-ce que vous avez [nom du médicament] ?",
+      "answer": "Je peux vous aider à vérifier sa disponibilité auprès des pharmacies partenaires. Dans quelle ville ou quel quartier souhaitez-vous le rechercher ?"
+    },
+    {
+      "id": "dialogue-3",
+      "question": "Je veux savoir quelle pharmacie en dispose.",
+      "answer": "Je vais rechercher les pharmacies partenaires qui ont communiqué une disponibilité pour ce médicament. Les informations affichées sont indicatives jusqu'à confirmation par la pharmacie."
+    },
+    {
+      "id": "dialogue-4",
+      "question": "Le médicament est indisponible. Que faire ?",
+      "answer": "Je peux vous aider à rechercher d'autres pharmacies partenaires. Vous pouvez également demander conseil à votre pharmacien ou à votre médecin concernant les alternatives possibles. Ne modifiez pas votre traitement sans avis professionnel."
+    },
+    {
+      "id": "dialogue-5",
+      "question": "Comment réserver un médicament ?",
+      "answer": "Lorsque le service est disponible, vous pouvez sélectionner une pharmacie partenaire, soumettre une demande de réservation et attendre sa confirmation. La pharmacie vérifiera le stock avant de valider votre demande."
+    },
+    {
+      "id": "dialogue-6",
+      "question": "Puis-je commander en ligne ?",
+      "answer": "QAYEN Health Tech permet de faciliter les demandes de commande auprès des pharmacies partenaires lorsque ce service est activé. La délivrance des médicaments reste soumise aux exigences réglementaires et à la validation du pharmacien."
+    },
+    {
+      "id": "dialogue-7",
+      "question": "Comment savoir si ma réservation est confirmée ?",
+      "answer": "Vous pourrez consulter le statut de votre demande dans votre espace personnel ou recevoir une notification lorsque la pharmacie aura traité votre réservation."
+    },
+    {
+      "id": "dialogue-8",
+      "question": "Puis-je annuler une réservation ?",
+      "answer": "Les possibilités d'annulation dépendront du statut de votre réservation et des conditions de la pharmacie. Consultez votre espace personnel ou contactez directement la pharmacie concernée."
+    },
+    {
+      "id": "dialogue-9",
+      "question": "Puis-je envoyer mon ordonnance sur QAYEN Health Tech ?",
+      "answer": "La plateforme a vocation à faciliter la transmission et la gestion des ordonnances selon les fonctionnalités disponibles. Les prescriptions seront traitées conformément aux règles applicables."
+    },
+    {
+      "id": "dialogue-10",
+      "question": "Puis-je renouveler mon ordonnance ?",
+      "answer": "Le renouvellement dépend de votre prescription et des règles médicales et réglementaires applicables. Veuillez consulter votre médecin ou votre pharmacien."
+    },
+    {
+      "id": "dialogue-11",
+      "question": "Puis-je remplacer un médicament prescrit par un autre ?",
+      "answer": "Toute substitution doit respecter les règles applicables et être validée par un professionnel habilité. Je peux vous aider à identifier les pharmacies disposant du médicament prescrit."
+    },
+    {
+      "id": "dialogue-12",
+      "question": "À quoi sert ce médicament ?",
+      "answer": "Je peux vous présenter des informations générales sur ce médicament, notamment ses indications, ses précautions d'emploi et ses effets secondaires, à partir de sources médicales fiables. Pour un conseil adapté à votre situation, veuillez consulter un professionnel de santé."
+    },
+    {
+      "id": "dialogue-13",
+      "question": "Quels sont les effets secondaires ?",
+      "answer": "Les effets secondaires varient selon le médicament et la personne. Indiquez-moi le nom du médicament et je pourrai vous orienter vers des informations générales fiables."
+    },
+    {
+      "id": "dialogue-14",
+      "question": "Puis-je prendre deux médicaments ensemble ?",
+      "answer": "Les interactions médicamenteuses peuvent présenter des risques. Je vous recommande de vérifier cette association auprès de votre médecin ou pharmacien avant de prendre les médicaments ensemble."
+    },
+    {
+      "id": "dialogue-15",
+      "question": "Comment créer un compte ?",
+      "answer": "Vous pourrez créer votre compte depuis la rubrique Inscription du site en renseignant les informations demandées et en suivant les étapes de vérification."
+    },
+    {
+      "id": "dialogue-16",
+      "question": "J'ai oublié mon mot de passe.",
+      "answer": "Utilisez l'option « Mot de passe oublié » sur la page de connexion. Vous recevrez les instructions nécessaires pour réinitialiser votre mot de passe."
+    },
+    {
+      "id": "dialogue-17",
+      "question": "Mes informations personnelles sont-elles sécurisées ?",
+      "answer": "La protection de vos données personnelles et médicales est une priorité pour QAYEN Health Tech. L'accès aux informations est encadré par des mesures de sécurité et les exigences légales applicables."
+    },
+    {
+      "id": "dialogue-18",
+      "question": "Je suis pharmacien. Comment rejoindre QAYEN Health Tech ?",
+      "answer": "Bienvenue ! QAYEN Health Tech accompagne les pharmacies dans la digitalisation de leur gestion, la visibilité de leurs stocks et la gestion des demandes de réservation et de commande. Vous pouvez soumettre une demande de partenariat via notre formulaire professionnel."
+    },
+    {
+      "id": "dialogue-19",
+      "question": "Quels sont les avantages pour ma pharmacie ?",
+      "answer": "Vous pourrez bénéficier de fonctionnalités telles que : •\tGestion et suivi des stocks. •\tAlertes de réapprovisionnement. •\tVisibilité auprès des patients. •\tGestion des réservations. •\tPréparation des commandes fournisseurs. •\tAnalyse des ventes et des besoins."
+    },
+    {
+      "id": "dialogue-20",
+      "question": "Est-ce que je peux continuer à utiliser mon logiciel actuel ?",
+      "answer": "QAYEN Health Tech souhaite faciliter l'intégration avec les logiciels existants lorsque cela est techniquement possible. Notre équipe pourra étudier la compatibilité de votre système."
+    },
+    {
+      "id": "dialogue-21",
+      "question": "Combien coûte l'inscription ?",
+      "answer": "Les conditions tarifaires et les offres professionnelles seront communiquées par notre équipe commerciale. Souhaitez-vous être contacté pour recevoir plus d'informations ?"
+    },
+    {
+      "id": "dialogue-22",
+      "question": "Je suis médecin. Comment utiliser QAYEN Health Tech ?",
+      "answer": "QAYEN Health Tech ambitionne de proposer aux médecins des outils digitaux facilitant la prescription, l'accès aux informations sur les médicaments et la consultation de leur disponibilité."
+    },
+    {
+      "id": "dialogue-23",
+      "question": "L'intelligence artificielle peut-elle m'aider dans mes prescriptions ?",
+      "answer": "L'assistant IA est conçu pour faciliter l'accès à l'information sur les médicaments, leurs interactions et leurs précautions d'emploi. Il s'agit d'un outil d'aide à la décision qui ne remplace pas votre expertise médicale."
+    },
+    {
+      "id": "dialogue-24",
+      "question": "Comment devenir partenaire ?",
+      "answer": "Vous pouvez soumettre une demande via notre espace professionnel. Notre équipe vous accompagnera dans les démarches d'intégration."
+    },
+    {
+      "id": "dialogue-25",
+      "question": "Je représente un distributeur pharmaceutique. Comment collaborer avec QAYEN Health Tech ?",
+      "answer": "QAYEN Health Tech souhaite connecter les pharmacies et les distributeurs afin de faciliter la gestion des commandes, améliorer la visibilité sur la demande et optimiser l'approvisionnement. Nous serions ravis d'étudier une collaboration avec votre entreprise."
+    },
+    {
+      "id": "dialogue-26",
+      "question": "Quels avantages pour les laboratoires ?",
+      "answer": "La plateforme ambitionne de fournir des indicateurs agrégés sur les tendances de demande, la disponibilité des produits et les besoins du marché afin d'aider à améliorer la planification et la distribution."
+    },
+    {
+      "id": "dialogue-27",
+      "question": "QAYEN Health Tech travaille-t-elle avec les assurances ?",
+      "answer": "QAYEN Health Tech prévoit des intégrations avec les organismes d'assurance pour faciliter la vérification des couvertures et le traitement des prestations pharmaceutiques. Ces services dépendront des partenariats et intégrations disponibles."
+    },
+    {
+      "id": "dialogue-28",
+      "question": "Quel est l'intérêt de QAYEN Health Tech pour le ministère de la Santé ?",
+      "answer": "QAYEN Health Tech ambitionne de fournir des outils d'analyse et de prévision permettant de mieux comprendre la disponibilité des médicaments, d'anticiper les besoins régionaux et de contribuer à une meilleure gestion de la chaîne d'approvisionnement pharmaceutique."
+    },
+    {
+      "id": "dialogue-29",
+      "question": "Comment devenir partenaire institutionnel ?",
+      "answer": "Nous vous invitons à contacter notre équipe pour organiser un échange et étudier les possibilités de partenariat institutionnel."
+    },
+    {
+      "id": "dialogue-30",
+      "question": "Je souhaite contacter QAYEN Health Tech.",
+      "answer": "Avec plaisir ! Pourriez-vous préciser la nature de votre demande ? •\tAssistance technique. •\tPartenariat professionnel. •\tDemande d'information. •\tProposition de collaboration. •\tAutre demande."
+    },
+    {
+      "id": "dialogue-31",
+      "question": "Je n'ai pas trouvé la réponse à ma question.",
+      "answer": "Je suis désolé de ne pas avoir pu répondre précisément à votre demande. Je peux vous orienter vers notre équipe afin qu'un membre de QAYEN Health Tech puisse vous apporter une réponse adaptée."
+    }
+  ],
+  "fallback": "Merci pour votre message. Je ne dispose pas encore d'une réponse suffisamment fiable à cette question. Pour éviter de vous communiquer une information incorrecte, je vous propose de contacter notre équipe QAYEN Health Tech."
+}

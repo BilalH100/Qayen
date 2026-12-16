@@ -10,6 +10,7 @@ import (
 	"kayena/server/services"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -30,6 +31,67 @@ func GetAllPharmaciesHandler(s services.PharmacyService) http.HandlerFunc {
 		pharmacies := make(map[string][]models.Pharmacy)
 		pharmacies["pharmacies"] = res
 		httpx.RespondWithJSON(w, http.StatusOK, pharmacies)
+	}
+}
+
+type AssistantPharmacySearchResponse struct {
+	Medications []models.AssistantMedicationMatch `json:"medications"`
+	Pharmacies  []models.AssistantPharmacyResult  `json:"pharmacies"`
+}
+
+func SearchAssistantPharmaciesHandler(s services.PharmacyService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		query := strings.TrimSpace(r.URL.Query().Get("q"))
+		if len(query) > 500 {
+			httpx.RespondWithJSON(w, http.StatusBadRequest, schemas.Message{Message: "Search query is too long"})
+			return
+		}
+		city := strings.TrimSpace(r.URL.Query().Get("city"))
+		if len(city) > 200 {
+			httpx.RespondWithJSON(w, http.StatusBadRequest, schemas.Message{Message: "City is too long"})
+			return
+		}
+
+		var latitude, longitude *float64
+		latValue, lonValue := r.URL.Query().Get("lat"), r.URL.Query().Get("lon")
+		if (latValue == "") != (lonValue == "") {
+			httpx.RespondWithJSON(w, http.StatusBadRequest, schemas.Message{Message: "Both latitude and longitude are required"})
+			return
+		}
+		if latValue != "" {
+			lat, err := strconv.ParseFloat(latValue, 64)
+			if err != nil || lat < -90 || lat > 90 {
+				httpx.RespondWithJSON(w, http.StatusBadRequest, schemas.Message{Message: "Latitude must be between -90 and 90"})
+				return
+			}
+			lon, err := strconv.ParseFloat(lonValue, 64)
+			if err != nil || lon < -180 || lon > 180 {
+				httpx.RespondWithJSON(w, http.StatusBadRequest, schemas.Message{Message: "Longitude must be between -180 and 180"})
+				return
+			}
+			latitude, longitude = &lat, &lon
+		}
+
+		limit := int64(8)
+		if limitValue := r.URL.Query().Get("limit"); limitValue != "" {
+			parsed, err := strconv.ParseInt(limitValue, 10, 32)
+			if err != nil || parsed < 1 || parsed > 20 {
+				httpx.RespondWithJSON(w, http.StatusBadRequest, schemas.Message{Message: "Limit must be between 1 and 20"})
+				return
+			}
+			limit = parsed
+		}
+
+		medications, pharmacies, err := s.SearchAssistantService(r.Context(), query, city, latitude, longitude, int32(limit))
+		if err != nil {
+			fmt.Println("assistant pharmacy search failed:", err)
+			httpx.RespondWithError(w, httpx.ErrInternal)
+			return
+		}
+		httpx.RespondWithJSON(w, http.StatusOK, AssistantPharmacySearchResponse{
+			Medications: medications,
+			Pharmacies:  pharmacies,
+		})
 	}
 }
 

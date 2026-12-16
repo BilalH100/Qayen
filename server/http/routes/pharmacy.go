@@ -11,6 +11,7 @@ import (
 func PharmacyRouter(s services.PharmacyService) http.Handler {
 	r := chi.NewRouter()
 	r.Get("/", handlers.GetAllPharmaciesHandler(s))
+	r.Get("/assistant-search", handlers.SearchAssistantPharmaciesHandler(s))
 	r.Get("/closest", handlers.GetClosestPharmacyHandler(s))
 	r.Get("/id/{id}", handlers.GetPharmacyDetailsHandler(s))
 	r.Put("/id/{id}", handlers.UpdatePharmacyHandler(s))

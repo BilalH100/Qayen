@@ -8,6 +8,7 @@ import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { Toaster } from "@/components/ui/sonner"
 import { Toaster as ShadcnToaster } from "@/components/ui/toaster"
+import { QayenAssistant } from "@/components/qayen-assistant"
 import type { Metadata } from "next"
 
 const inter = Inter({ subsets: ["latin"] })
@@ -36,6 +37,7 @@ export default function RootLayout({
               </div>
               <Toaster />
               <ShadcnToaster />
+              <QayenAssistant />
             </AuthProvider>
           </ThemeProvider>
         </AutoTranslationProvider>

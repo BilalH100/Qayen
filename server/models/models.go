@@ -61,6 +61,25 @@ type StockItem struct {
 	UpdatedAt    time.Time `json:"updated_at"`
 }
 
+type AssistantMedicationMatch struct {
+	ID             int32  `json:"id"`
+	Name           string `json:"name"`
+	ActiveSubstance string `json:"active_substance,omitempty"`
+	Code           string `json:"code,omitempty"`
+	MatchScore     int32  `json:"match_score"`
+}
+
+type AssistantPharmacyResult struct {
+	ID                 int32    `json:"id"`
+	Name               string   `json:"name"`
+	Address            string   `json:"address"`
+	City               string   `json:"city"`
+	Phone              string   `json:"phone"`
+	DistanceKM         *float64 `json:"distance_km,omitempty"`
+	AvailabilityStatus string   `json:"availability_status,omitempty"`
+	Quantity            *int32   `json:"quantity,omitempty"`
+}
+
 type Stock struct {
 	ID           int32            `json:"id"`
 	PharmacyID   pgtype.Int4      `json:"pharmacy_id"`
