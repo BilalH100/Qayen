@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-type fakeReminderMail struct{ to, id, body string }
+type fakeReminderMail struct{ to, id, subject, body string }
 type fakeReminderSender struct {
 	mu       sync.Mutex
 	fail     bool
@@ -27,7 +27,7 @@ func (f *fakeReminderSender) Send(_ context.Context, to, id, subject, body strin
 	if f.fail {
 		return errors.New("simulated SMTP failure")
 	}
-	f.messages = append(f.messages, fakeReminderMail{to, id, body})
+	f.messages = append(f.messages, fakeReminderMail{to, id, subject, body})
 	return nil
 }
 func TestReminderSMTPConfigAndMessage(t *testing.T) {
@@ -55,7 +55,7 @@ func TestReminderSMTPConfigAndMessage(t *testing.T) {
 	if _, err = reminderMessage("sender@example.com", "patient@example.com", "id@qayen", "Reminder\r\nBcc: victim@example.com", "body"); err == nil {
 		t.Fatal("header injection accepted")
 	}
-	body := pickupEmailBody("Patient", "Pharmacy", "Address", time.Now().Add(time.Minute), 2)
+	body := pickupEmailBody("Patient", "Medication", "Pharmacy", "Address", time.Now().Add(time.Minute), 2)
 	if !strings.Contains(body, "about to expire") || !strings.Contains(body, "Pickup deadline (Morocco)") {
 		t.Fatal("final reminder content missing")
 	}
@@ -88,8 +88,9 @@ func TestPickupEmailDelivery(t *testing.T) {
 	// Every table and sequence is temporary: no patient/catalog data is touched.
 	_, err = pool.Exec(ctx, `CREATE TEMP TABLE users(id integer PRIMARY KEY,email text,name text);
  CREATE TEMP TABLE pharmacies(id integer PRIMARY KEY,name text,address text);
- CREATE TEMP TABLE pickup_reservations(id integer PRIMARY KEY,customer_id integer,pharmacy_id integer,status text,created_at timestamptz,expires_at timestamptz);
- INSERT INTO users VALUES(1,'patient@example.com','Patient');INSERT INTO pharmacies VALUES(1,'Pharmacy','Address');`)
+ CREATE TEMP TABLE medications(id integer PRIMARY KEY,speciality text);
+ CREATE TEMP TABLE pickup_reservations(id integer PRIMARY KEY,customer_id integer,pharmacy_id integer,medication_id integer,status text,created_at timestamptz,expires_at timestamptz);
+ INSERT INTO users VALUES(1,'patient@example.com','Patient');INSERT INTO pharmacies VALUES(1,'Pharmacy','Address');INSERT INTO medications VALUES(1,'Medicine');`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,10 +103,17 @@ func TestPickupEmailDelivery(t *testing.T) {
 	if _, err = pool.Exec(ctx, schema); err != nil {
 		t.Fatal(err)
 	}
+	eventsMigration, err := os.ReadFile("../database/migrations/20261215000000_add_pickup_email_events.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = pool.Exec(ctx, strings.Split(string(eventsMigration), "-- +goose Down")[0]); err != nil {
+		t.Fatal(err)
+	}
 	service := NewAlertService(pool, nil)
 	reset := func() {
 		t.Helper()
-		if _, e := pool.Exec(ctx, `TRUNCATE pickup_email_reminders RESTART IDENTITY;DELETE FROM pickup_reservations;INSERT INTO pickup_reservations VALUES(1,1,1,'awaiting',now()-interval '181 seconds',now()+interval '119 seconds')`); e != nil {
+		if _, e := pool.Exec(ctx, `TRUNCATE pickup_email_reminders RESTART IDENTITY;DELETE FROM pickup_reservations;INSERT INTO pickup_reservations VALUES(1,1,1,1,'awaiting',now()-interval '181 seconds',now()+interval '119 seconds')`); e != nil {
 			t.Fatal(e)
 		}
 	}
@@ -131,6 +139,35 @@ func TestPickupEmailDelivery(t *testing.T) {
 		process(sender)
 		if len(sender.messages) != 2 || !strings.Contains(sender.messages[1].id, "reminder-2") {
 			t.Fatal("second reminder missing or duplicated")
+		}
+	})
+	t.Run("reservation confirmation email", func(t *testing.T) {
+		reset()
+		if _, err = pool.Exec(ctx, `UPDATE pickup_reservations SET created_at=now()-interval '60 seconds',expires_at=now()+interval '240 seconds';
+ INSERT INTO pickup_email_reminders(reservation_id,stage,scheduled_at) VALUES(1,0,now())`); err != nil {
+			t.Fatal(err)
+		}
+		sender := &fakeReminderSender{}
+		process(sender)
+		if len(sender.messages) != 1 || sender.messages[0].id != "pickup-1-confirmation@qayen" ||
+			sender.messages[0].subject != "Qayen - medication reservation confirmed" ||
+			!strings.Contains(sender.messages[0].body, "reservation is confirmed") ||
+			!strings.Contains(sender.messages[0].body, "Medication: Medicine") {
+			t.Fatal("reservation confirmation email missing or incorrect")
+		}
+	})
+	t.Run("missed pickup expiry email", func(t *testing.T) {
+		reset()
+		if _, err = pool.Exec(ctx, `UPDATE pickup_reservations SET status='canceled',expires_at=now()-interval '1 second';
+ INSERT INTO pickup_email_reminders(reservation_id,stage,scheduled_at) VALUES(1,3,now())`); err != nil {
+			t.Fatal(err)
+		}
+		sender := &fakeReminderSender{}
+		process(sender)
+		if len(sender.messages) != 1 || sender.messages[0].id != "pickup-1-expired@qayen" ||
+			sender.messages[0].subject != "Qayen - medication not collected" ||
+			!strings.Contains(sender.messages[0].body, "not collected by the pickup deadline") {
+			t.Fatal("missed pickup email missing or incorrect")
 		}
 	})
 	t.Run("retry failed delivery", func(t *testing.T) {

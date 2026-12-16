@@ -9,7 +9,7 @@ Healthcare web platform for finding medications and nearby pharmacies in Morocco
 - Email/password and Firebase Google sign-in, remembered account emails, and editable personal profiles.
 - Sequential nearby-pharmacy alerts with requested quantities and live platform notifications.
 - Pharmacist alert emails containing medication, quantity, and relevant patient contact details.
-- Pickup reservations, pharmacist collection confirmation, automatic expiry and stock restoration, and patient email reminders.
+- Pickup reservations, pharmacist collection confirmation, automatic expiry and stock restoration, and patient emails for reservation confirmations, pickup reminders, and missed deadlines.
 - English, French, and Arabic, including right-to-left layouts; responsive navigation and localized Contact/footer details.
 
 Parapharmacies, supplies/accessories, medical materials, and About currently use placeholder pages. Directory coverage and location accuracy vary; estimated coordinates and simulated inventory are local testing fixtures.

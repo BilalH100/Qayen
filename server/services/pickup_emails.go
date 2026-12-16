@@ -39,6 +39,11 @@ func (s *AlertService) RunPickupEmailWorker(ctx context.Context) {
 		}
 	}
 }
+
+func pickupEmailsEnabled() bool {
+	return os.Getenv("EMAIL_REMINDERS_ENABLED") == "true"
+}
+
 func (s *AlertService) ProcessPickupEmails(ctx context.Context, sender ReminderMailSender) error {
 	_, err := s.db.Exec(ctx, `INSERT INTO pickup_email_reminders(reservation_id,stage,scheduled_at)
  SELECT r.id,stage,r.created_at+(r.expires_at-r.created_at)*(CASE stage WHEN 1 THEN 0.6 ELSE 0.8 END)
@@ -48,7 +53,7 @@ func (s *AlertService) ProcessPickupEmails(ctx context.Context, sender ReminderM
 		return err
 	}
 	// Suppress expired/collected jobs and obsolete first reminders after downtime.
-	_, err = s.db.Exec(ctx, `UPDATE pickup_email_reminders e SET status='skipped' FROM pickup_reservations r WHERE e.reservation_id=r.id AND e.status='pending' AND (r.status<>'awaiting' OR r.expires_at<=now() OR (e.stage=1 AND now()>=r.created_at+(r.expires_at-r.created_at)*0.8))`)
+	_, err = s.db.Exec(ctx, `UPDATE pickup_email_reminders e SET status='skipped' FROM pickup_reservations r WHERE e.reservation_id=r.id AND e.status='pending' AND e.stage IN (1,2) AND (r.status<>'awaiting' OR r.expires_at<=now() OR (e.stage=1 AND now()>=r.created_at+(r.expires_at-r.created_at)*0.8))`)
 	if err != nil {
 		return err
 	}
@@ -60,13 +65,14 @@ func (s *AlertService) ProcessPickupEmails(ctx context.Context, sender ReminderM
 	defer tx.Rollback(ctx)
 	var job int64
 	var reservation, stage, attempts int
-	var to, name, pharmacy, address string
+	var to, name, medication, pharmacy, address string
 	var expires time.Time
-	err = tx.QueryRow(ctx, `SELECT e.id,r.id,e.stage,e.attempts,u.email,u.name,p.name,COALESCE(p.address,''),r.expires_at
+	err = tx.QueryRow(ctx, `SELECT e.id,r.id,e.stage,e.attempts,u.email,u.name,COALESCE(m.speciality,''),p.name,COALESCE(p.address,''),r.expires_at
  FROM pickup_email_reminders e JOIN pickup_reservations r ON r.id=e.reservation_id
- JOIN users u ON u.id=r.customer_id JOIN pharmacies p ON p.id=r.pharmacy_id
- WHERE e.status='pending' AND e.scheduled_at<=now() AND e.next_attempt_at<=now() AND r.status='awaiting' AND r.expires_at>now()
- ORDER BY e.scheduled_at,e.id LIMIT 1 FOR UPDATE OF e SKIP LOCKED`).Scan(&job, &reservation, &stage, &attempts, &to, &name, &pharmacy, &address, &expires)
+ JOIN users u ON u.id=r.customer_id JOIN pharmacies p ON p.id=r.pharmacy_id JOIN medications m ON m.id=r.medication_id
+ WHERE e.status='pending' AND e.scheduled_at<=now() AND e.next_attempt_at<=now()
+ AND (e.stage=0 OR (e.stage IN (1,2) AND r.status='awaiting' AND r.expires_at>now()) OR (e.stage=3 AND r.status='canceled' AND r.expires_at<=now()))
+ ORDER BY e.scheduled_at,e.id LIMIT 1 FOR UPDATE OF e SKIP LOCKED`).Scan(&job, &reservation, &stage, &attempts, &to, &name, &medication, &pharmacy, &address, &expires)
 	if err == pgx.ErrNoRows {
 		return nil
 	}
@@ -80,7 +86,8 @@ func (s *AlertService) ProcessPickupEmails(ctx context.Context, sender ReminderM
 		}
 		return tx.Commit(ctx)
 	}
-	if err = sender.Send(ctx, to, fmt.Sprintf("pickup-%d-reminder-%d@qayen", reservation, stage), "Qayen - medication pickup reminder", pickupEmailBody(name, pharmacy, address, expires, stage)); err != nil {
+	id, subject := pickupEmailIdentity(reservation, stage)
+	if err = sender.Send(ctx, to, id, subject, pickupEmailBody(name, medication, pharmacy, address, expires, stage)); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
@@ -100,14 +107,31 @@ func (s *AlertService) ProcessPickupEmails(ctx context.Context, sender ReminderM
 	}
 	return tx.Commit(ctx)
 }
-func pickupEmailBody(name, pharmacy, address string, expires time.Time, stage int) string {
+
+func pickupEmailIdentity(reservation, stage int) (string, string) {
+	switch stage {
+	case 0:
+		return fmt.Sprintf("pickup-%d-confirmation@qayen", reservation), "Qayen - medication reservation confirmed"
+	case 3:
+		return fmt.Sprintf("pickup-%d-expired@qayen", reservation), "Qayen - medication not collected"
+	default:
+		return fmt.Sprintf("pickup-%d-reminder-%d@qayen", reservation, stage), "Qayen - medication pickup reminder"
+	}
+}
+
+func pickupEmailBody(name, medication, pharmacy, address string, expires time.Time, stage int) string {
 	location, err := time.LoadLocation("Africa/Casablanca")
 	if err == nil {
 		expires = expires.In(location)
 	}
 	intro := "Please remember to collect your reserved medication."
-	if stage == 2 {
+	switch stage {
+	case 0:
+		intro = "Your medication reservation is confirmed."
+	case 2:
 		intro = "Your medication reservation is about to expire. Please collect it before the deadline."
+	case 3:
+		intro = "Unfortunately, our records show that your reserved medication was not collected by the pickup deadline. The reservation has been canceled and the quantity returned to pharmacy stock."
 	}
-	return fmt.Sprintf("Hello %s,\n\n%s\n\nPharmacy: %s\nAddress: %s\nPickup deadline (Morocco): %s\n\nIf it is not collected before this deadline, the reservation will be canceled and the reserved quantity returned to stock.\nThe pharmacist confirms collection in Qayen.\n\nQayen\n", strings.TrimSpace(name), intro, pharmacy, address, expires.Format("02 Jan 2006 15:04:05 -0700"))
+	return fmt.Sprintf("Hello %s,\n\n%s\n\nMedication: %s\nPharmacy: %s\nAddress: %s\nPickup deadline (Morocco): %s\n\nThe pharmacist confirms collection in Qayen.\n\nQayen\n", strings.TrimSpace(name), intro, medication, pharmacy, address, expires.Format("02 Jan 2006 15:04:05 -0700"))
 }

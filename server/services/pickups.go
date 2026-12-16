@@ -102,6 +102,12 @@ func (s *AlertService) reservePickup(ctx context.Context, req ConfirmPickupReque
 	if err != nil {
 		return nil, err
 	}
+	if pickupEmailsEnabled() {
+		_, err = tx.Exec(ctx, `INSERT INTO pickup_email_reminders(reservation_id,stage,scheduled_at) VALUES($1,0,now()) ON CONFLICT(reservation_id,stage) DO NOTHING`, result.ReservationID)
+		if err != nil {
+			return nil, err
+		}
+	}
 	// Close the search; the independent reservation tracks collection and expiry.
 	_, err = tx.Exec(ctx, `UPDATE medication_alerts SET status='completed' WHERE id=$1`, req.AlertID)
 	if err != nil {
@@ -188,6 +194,11 @@ func (s *AlertService) ProcessPickups(ctx context.Context) error {
 		_, e := tx.Exec(ctx, `INSERT INTO `+table+` (pharmacy_id,medication_id,quantity) VALUES($1,$2,$3) ON CONFLICT(pharmacy_id,medication_id) DO UPDATE SET quantity=`+table+`.quantity+EXCLUDED.quantity,updated_at=now()`, d.pharmacy, d.medication, d.quantity)
 		if e != nil {
 			return e
+		}
+		if pickupEmailsEnabled() {
+			if _, err = tx.Exec(ctx, `INSERT INTO pickup_email_reminders(reservation_id,stage,scheduled_at) VALUES($1,3,now()) ON CONFLICT(reservation_id,stage) DO NOTHING`, d.id); err != nil {
+				return err
+			}
 		}
 		if _, err = tx.Exec(ctx, `UPDATE pickup_reservations SET status='canceled',resolved_at=now() WHERE id=$1`, d.id); err != nil {
 			return err
