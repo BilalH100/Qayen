@@ -29,6 +29,9 @@ func main() {
 	if err = database.EnsurePickupSchema(context.Background(), db); err != nil {
 		logger.Fatal("Pickup schema: ", err)
 	}
+	if err = database.EnsurePlatformStatsSchema(context.Background(), db); err != nil {
+		logger.Fatal("Platform stats schema: ", err)
+	}
 	service := services.NewService(db)
 	go service.AlertService.RunPickupWorker(context.Background())
 	go service.AlertService.RunPickupEmailWorker(context.Background())

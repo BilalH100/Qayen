@@ -1,6 +1,20 @@
 "use client";
 import { BASE_URL } from "@/utils/api";
-import { ChevronLeft, ChevronRight, Edit3, Trash2, UserCog } from "lucide-react";
+import {
+  Activity,
+  BadgeCheck,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+  Edit3,
+  Pill,
+  ShieldCheck,
+  Store,
+  UserRound,
+  Users,
+  Trash2,
+  UserCog,
+} from "lucide-react";
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,6 +64,24 @@ type Pharmacy = {
 
 type UserRole = "regular" | "pharmacist" | "admin";
 
+type PlatformStats = {
+  pharmacies: number;
+  users: number;
+  medications: number;
+  orders: number;
+  medication_alerts: number;
+  page_views_today: number;
+  page_views_last_30_days: number;
+  daily_page_views: Array<{ date: string; views: number }>;
+};
+
+const dashboardCardClass = "group rounded-2xl border-slate-200/80 bg-white/85 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-950/5 motion-reduce:transform-none motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-800";
+
+function adminAuthorizationHeaders(): Record<string, string> {
+  const token = sessionStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 function AdminDashboardContent() {
   const [loading, setLoading] = React.useState(false);
   const [limit, setLimit] = React.useState(10);
@@ -59,6 +91,9 @@ function AdminDashboardContent() {
   const [regularUsers, setRegularUsers] = React.useState(0);
   const [pharmacists, setPharmacists] = React.useState(0);
   const [admins, setAdmins] = React.useState(0);
+  const [platformStats, setPlatformStats] = React.useState<PlatformStats | null>(null);
+  const [platformStatsLoading, setPlatformStatsLoading] = React.useState(true);
+  const [platformStatsError, setPlatformStatsError] = React.useState("");
   
   // Modal state
   const [isModalOpen, setIsModalOpen] = React.useState(false);
@@ -85,6 +120,7 @@ function AdminDashboardContent() {
     try {
       const res = await fetch(
         `${BASE_URL}/users/list?page=${page}&limit=${limit}`,
+        { headers: adminAuthorizationHeaders() },
       );
       const data = await res.json();
       const usersList = data.users || [];
@@ -106,6 +142,31 @@ function AdminDashboardContent() {
   React.useEffect(() => {
     fetchUsers();
   }, [page, limit]);
+
+  React.useEffect(() => {
+    async function fetchPlatformStats() {
+      try {
+        const token = sessionStorage.getItem("token");
+        if (!token) throw new Error("Please sign in again to view platform statistics.");
+        const response = await fetch(`${BASE_URL}/stats`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (!response.ok) {
+          throw new Error(response.status === 403
+            ? "Administrator access is required to view these statistics."
+            : "Could not load platform statistics.");
+        }
+        setPlatformStats(await response.json());
+      } catch (error) {
+        setPlatformStatsError(error instanceof Error ? error.message : "Could not load platform statistics.");
+      } finally {
+        setPlatformStatsLoading(false);
+      }
+    }
+
+    fetchPlatformStats();
+  }, []);
 
   // Filter pharmacies based on search
   React.useEffect(() => {
@@ -173,6 +234,7 @@ function AdminDashboardContent() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+          ...adminAuthorizationHeaders(),
         },
         body: JSON.stringify({ role: selectedRole }),
       });
@@ -255,6 +317,7 @@ function AdminDashboardContent() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+          ...adminAuthorizationHeaders(),
         },
         body: JSON.stringify({ pharmacy_id: selectedPharmacy.id }),
       });
@@ -297,6 +360,7 @@ function AdminDashboardContent() {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
+          ...adminAuthorizationHeaders(),
         },
       });
 
@@ -322,79 +386,207 @@ function AdminDashboardContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/70 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/20">
+      <div className="container mx-auto max-w-7xl space-y-8 px-4 py-8 md:px-6 md:py-10">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-              Admin Dashboard
-            </h1>
+        <div className="relative mb-2 overflow-hidden rounded-3xl border border-teal-100 bg-gradient-to-r from-teal-50 via-white to-cyan-50 p-6 shadow-sm dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/40 sm:p-8">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-teal-300/20 blur-3xl dark:bg-teal-500/10" />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-lg shadow-teal-900/15">
+                <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">
+                  Qayen control center
+                </p>
+                <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white md:text-4xl">
+                  Admin Dashboard
+                </h1>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300 md:text-base">
+                  Manage users and monitor platform activity from one place.
+                </p>
+              </div>
+            </div>
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-teal-200 bg-white/75 px-3 py-2 text-sm font-medium text-teal-800 shadow-sm dark:border-teal-800 dark:bg-slate-900/70 dark:text-teal-200">
+              <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+              Administrator workspace
+            </div>
           </div>
-          <p className="text-lg text-slate-600 dark:text-slate-300">
-            Manage users and their roles across the platform
-          </p>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
-          <Card>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Card className={dashboardCardClass}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-              <div className="h-4 w-4 text-muted-foreground" />
+              <div className="rounded-xl bg-teal-50 p-2 text-teal-700 transition-colors group-hover:bg-teal-100 dark:bg-teal-950/70 dark:text-teal-300 dark:group-hover:bg-teal-900/70">
+                <Users className="h-4 w-4" aria-hidden="true" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{totalUsers}</div>
-              <p className="text-xs text-muted-foreground">
-                Registered users
-              </p>
+              <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{totalUsers}</div>
+              <p className="mt-1 text-xs text-muted-foreground">Registered users</p>
             </CardContent>
           </Card>
           
-          <Card>
+          <Card className={dashboardCardClass}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Regular Users</CardTitle>
-              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <div className="rounded-xl bg-sky-50 p-2 text-sky-700 transition-colors group-hover:bg-sky-100 dark:bg-sky-950/70 dark:text-sky-300 dark:group-hover:bg-sky-900/70">
+                <UserRound className="h-4 w-4" aria-hidden="true" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{regularUsers}</div>
-              <p className="text-xs text-muted-foreground">
-                Standard accounts
-              </p>
+              <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{regularUsers}</div>
+              <p className="mt-1 text-xs text-muted-foreground">Standard accounts</p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className={dashboardCardClass}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Pharmacists</CardTitle>
-              <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
+              <div className="rounded-xl bg-cyan-50 p-2 text-cyan-700 transition-colors group-hover:bg-cyan-100 dark:bg-cyan-950/70 dark:text-cyan-300 dark:group-hover:bg-cyan-900/70">
+                <Store className="h-4 w-4" aria-hidden="true" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{pharmacists}</div>
-              <p className="text-xs text-muted-foreground">
-                Healthcare providers
-              </p>
+              <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{pharmacists}</div>
+              <p className="mt-1 text-xs text-muted-foreground">Healthcare providers</p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className={dashboardCardClass}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Admins</CardTitle>
-              <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+              <div className="rounded-xl bg-violet-50 p-2 text-violet-700 transition-colors group-hover:bg-violet-100 dark:bg-violet-950/70 dark:text-violet-300 dark:group-hover:bg-violet-900/70">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{admins}</div>
-              <p className="text-xs text-muted-foreground">
-                Platform administrators
-              </p>
+              <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{admins}</div>
+              <p className="mt-1 text-xs text-muted-foreground">Platform administrators</p>
             </CardContent>
           </Card>
         </div>
 
+        <section className="mb-8 space-y-4" aria-labelledby="platform-overview-title">
+          <div>
+            <h2 id="platform-overview-title" className="text-2xl font-semibold text-slate-900 dark:text-white">
+              Platform overview
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              Reservations, activity, and anonymous page views
+            </p>
+          </div>
+          {platformStatsError && (
+            <p role="alert" className="text-sm text-red-600">{platformStatsError}</p>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Card className={dashboardCardClass}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Pickup orders</CardTitle>
+                <div className="rounded-xl bg-teal-50 p-2 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300">
+                  <Store className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {platformStatsLoading ? "—" : platformStats?.orders ?? 0}
+                </div>
+                <p className="text-xs text-muted-foreground">Total pickup reservations</p>
+              </CardContent>
+            </Card>
+            <Card className={dashboardCardClass}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Medication requests</CardTitle>
+                <div className="rounded-xl bg-amber-50 p-2 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
+                  <Activity className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {platformStatsLoading ? "—" : platformStats?.medication_alerts ?? 0}
+                </div>
+                <p className="text-xs text-muted-foreground">Requests recorded on Qayen</p>
+              </CardContent>
+            </Card>
+            <Card className={dashboardCardClass}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Pharmacies</CardTitle>
+                <div className="rounded-xl bg-cyan-50 p-2 text-cyan-700 dark:bg-cyan-950/70 dark:text-cyan-300">
+                  <Store className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {platformStatsLoading ? "—" : platformStats?.pharmacies ?? 0}
+                </div>
+                <p className="text-xs text-muted-foreground">Registered in the directory</p>
+              </CardContent>
+            </Card>
+            <Card className={dashboardCardClass}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Medications</CardTitle>
+                <div className="rounded-xl bg-rose-50 p-2 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
+                  <Pill className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {platformStatsLoading ? "—" : platformStats?.medications ?? 0}
+                </div>
+                <p className="text-xs text-muted-foreground">In the medication catalog</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className={dashboardCardClass}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Eye className="h-4 w-4 text-teal-700 dark:text-teal-300" aria-hidden="true" />
+                Website traffic
+              </CardTitle>
+              <CardDescription>
+                {platformStatsLoading
+                  ? "Loading page-view counts…"
+                  : `${platformStats?.page_views_today ?? 0} views today · ${platformStats?.page_views_last_30_days ?? 0} in the last 30 days`}
+                {!platformStatsLoading && (
+                  <span className="mt-1 block">Anonymous page views, not unique visitors.</span>
+                )}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {platformStats?.daily_page_views.length ? (
+                <div className="flex h-40 items-end gap-1.5 rounded-xl bg-slate-50/80 px-3 pt-3 dark:bg-slate-950/40" role="img" aria-label="Daily page views over the last 30 days">
+                  {platformStats.daily_page_views.map((day) => {
+                    const maxViews = Math.max(
+                      ...platformStats.daily_page_views.map(({ views }) => views),
+                      1,
+                    );
+                    return (
+                      <div
+                        key={day.date}
+                        className="min-w-0 flex-1 rounded-t-md bg-gradient-to-t from-teal-700 to-cyan-400 transition-opacity hover:opacity-75"
+                        style={{ height: `${Math.max(3, (day.views / maxViews) * 100)}%` }}
+                        title={`${day.date}: ${day.views} views`}
+                      />
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  {platformStatsLoading ? "Loading traffic data…" : "No page views recorded yet."}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </section>
+
         {/* Users Table */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Users Management</CardTitle>
+        <Card className="overflow-hidden rounded-2xl border-slate-200/80 bg-white/90 shadow-sm dark:border-slate-700 dark:bg-slate-900/80">
+          <CardHeader className="border-b border-slate-100 bg-slate-50/70 px-6 py-5 dark:border-slate-800 dark:bg-slate-950/30">
+            <CardTitle className="text-lg">Users Management</CardTitle>
             <CardDescription>
               View and manage all registered users
             </CardDescription>
@@ -406,7 +598,7 @@ function AdminDashboardContent() {
                 <span className="ml-3 text-slate-600 dark:text-slate-300">Loading users...</span>
               </div>
             ) : (
-              <div className="rounded-md border">
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -420,7 +612,7 @@ function AdminDashboardContent() {
                   <TableBody>
                     {users.length > 0 ? (
                       users.map((user) => (
-                        <TableRow key={user.id}>
+                        <TableRow key={user.id} className="transition-colors hover:bg-teal-50/60 dark:hover:bg-teal-950/30">
                           <TableCell className="font-medium">{user.name}</TableCell>
                           <TableCell>{user.email}</TableCell>
                           <TableCell>

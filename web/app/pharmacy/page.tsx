@@ -9,6 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
+  Activity,
+  BadgeCheck,
+  Boxes,
   MapPin,
   Loader2,
   Edit3,
@@ -20,6 +23,7 @@ import {
   Pill,
   Trash2,
   Plus,
+  Store,
 } from "lucide-react";
 import { BASE_URL } from "@/utils/api";
 import { useAuth } from "@/contexts/auth-context";
@@ -35,6 +39,9 @@ function coordinateValue(value: string | number | null | undefined): string {
     ? String(value)
     : "";
 }
+
+const pharmacyDashboardCardClass =
+  "overflow-hidden rounded-2xl border-slate-200/80 bg-white/90 shadow-sm transition-all duration-200 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-950/5 dark:border-slate-700 dark:bg-slate-900/85 dark:hover:border-teal-800";
 
 interface Pharmacy {
   id: number;
@@ -377,12 +384,10 @@ export default function PharmacistDashboard() {
 
   if (isLoading || loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-teal-600 mx-auto mb-4" />
-          <p className="text-slate-600 dark:text-slate-300">
-            Loading dashboard...
-          </p>
+      <div className="flex min-h-[70vh] items-center justify-center bg-gradient-to-br from-slate-50 via-white to-teal-50/60 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/20">
+        <div className="flex items-center gap-3 rounded-2xl border border-teal-100 bg-white/80 px-5 py-4 text-slate-600 shadow-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-300">
+          <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
+          <p className="text-sm font-medium">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -390,8 +395,8 @@ export default function PharmacistDashboard() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <Card className="w-full max-w-md">
+      <div className="flex min-h-[70vh] items-center justify-center bg-gradient-to-br from-slate-50 via-white to-teal-50/60 p-4 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/20">
+        <Card className="w-full max-w-md rounded-2xl border-slate-200 shadow-lg dark:border-slate-700">
           <CardContent className="pt-6">
             <div className="text-center">
               <h2 className="text-xl font-semibold mb-2">
@@ -409,8 +414,8 @@ export default function PharmacistDashboard() {
 
   if (!pharmacy) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <Card className="w-full max-w-md">
+      <div className="flex min-h-[70vh] items-center justify-center bg-gradient-to-br from-slate-50 via-white to-teal-50/60 p-4 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/20">
+        <Card className="w-full max-w-md rounded-2xl border-slate-200 shadow-lg dark:border-slate-700">
           <CardContent className="pt-6">
             <div className="text-center">
               <h2 className="text-xl font-semibold mb-2 text-amber-600">
@@ -434,24 +439,102 @@ export default function PharmacistDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/60 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/20">
+      <div className="container mx-auto max-w-7xl space-y-8 px-4 py-8 md:px-6 md:py-10">
         {pharmacy && <PickupRequests pharmacyId={pharmacy.id} />}
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-            Pharmacy Dashboard
-          </h1>
-          <p className="text-slate-600 dark:text-slate-300">
-            Manage your pharmacy information and respond to medication alerts
-          </p>
+        <div className="relative overflow-hidden rounded-3xl border border-teal-100 bg-gradient-to-r from-teal-50 via-white to-cyan-50 p-6 shadow-sm dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/40 sm:p-8">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-teal-300/20 blur-3xl dark:bg-teal-500/10" />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-lg shadow-teal-900/15">
+                <Store className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">
+                  Qayen pharmacy workspace
+                </p>
+                <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white md:text-4xl">
+                  Pharmacy Dashboard
+                </h1>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                  Manage {pharmacy.name} and respond to medication requests.
+                </p>
+              </div>
+            </div>
+            <Badge className="w-fit rounded-full border border-teal-200 bg-white/75 px-3 py-2 text-sm font-medium text-teal-800 shadow-sm hover:bg-white dark:border-teal-800 dark:bg-slate-900/70 dark:text-teal-200 dark:hover:bg-slate-900">
+              <MapPin className="me-2 h-4 w-4" aria-hidden="true" />
+              {pharmacy.city || "Pharmacy"}
+            </Badge>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section aria-labelledby="pharmacy-overview-title">
+          <div className="mb-4">
+            <h2 id="pharmacy-overview-title" className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+              Today at a glance
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              A quick overview of your pharmacy requests and stock.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Card className={`${pharmacyDashboardCardClass} group`}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Medication alerts</CardTitle>
+                <div className="rounded-xl bg-teal-50 p-2 text-teal-700 transition-colors group-hover:bg-teal-100 dark:bg-teal-950/70 dark:text-teal-300 dark:group-hover:bg-teal-900/70">
+                  <Bell className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{alerts.length}</div>
+                <p className="mt-1 text-xs text-muted-foreground">Requests received</p>
+              </CardContent>
+            </Card>
+            <Card className={`${pharmacyDashboardCardClass} group`}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Awaiting response</CardTitle>
+                <div className="rounded-xl bg-amber-50 p-2 text-amber-700 transition-colors group-hover:bg-amber-100 dark:bg-amber-950/70 dark:text-amber-300 dark:group-hover:bg-amber-900/70">
+                  <Activity className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{alerts.filter((alert) => !alert.already_responded).length}</div>
+                <p className="mt-1 text-xs text-muted-foreground">Need your attention</p>
+              </CardContent>
+            </Card>
+            <Card className={`${pharmacyDashboardCardClass} group`}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Responded</CardTitle>
+                <div className="rounded-xl bg-emerald-50 p-2 text-emerald-700 transition-colors group-hover:bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300 dark:group-hover:bg-emerald-900/70">
+                  <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{alerts.filter((alert) => alert.already_responded).length}</div>
+                <p className="mt-1 text-xs text-muted-foreground">Requests handled</p>
+              </CardContent>
+            </Card>
+            <Card className={`${pharmacyDashboardCardClass} group`}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Stock items</CardTitle>
+                <div className="rounded-xl bg-cyan-50 p-2 text-cyan-700 transition-colors group-hover:bg-cyan-100 dark:bg-cyan-950/70 dark:text-cyan-300 dark:group-hover:bg-cyan-900/70">
+                  <Boxes className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{stock.length}</div>
+                <p className="mt-1 text-xs text-muted-foreground">Medications listed</p>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Pharmacy Information */}
           <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
+            <Card className={pharmacyDashboardCardClass}>
+              <CardHeader className="border-b border-slate-100 bg-slate-50/70 px-6 py-5 dark:border-slate-800 dark:bg-slate-950/30">
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2">
                     <MapPin className="h-5 w-5 text-teal-600" />
@@ -621,8 +704,8 @@ export default function PharmacistDashboard() {
 
           {/* Quick Stats */}
           <div>
-            <Card>
-              <CardHeader>
+            <Card className={pharmacyDashboardCardClass}>
+              <CardHeader className="border-b border-slate-100 bg-slate-50/70 px-6 py-5 dark:border-slate-800 dark:bg-slate-950/30">
                 <CardTitle className="text-lg">Alert Summary</CardTitle>
               </CardHeader>
               <CardContent>
@@ -656,8 +739,8 @@ export default function PharmacistDashboard() {
         </div>
 
         {/* My Stock */}
-        <Card className="mt-6">
-          <CardHeader>
+        <Card className={`${pharmacyDashboardCardClass} mt-0`}>
+          <CardHeader className="border-b border-slate-100 bg-slate-50/70 px-6 py-5 dark:border-slate-800 dark:bg-slate-950/30">
             <CardTitle className="flex items-center gap-2">
               <Pill className="h-5 w-5 text-teal-600" />
               My Stock ({stock.length})
@@ -669,7 +752,7 @@ export default function PharmacistDashboard() {
               alert — add what your pharmacy actually carries.
             </p>
 
-            <div className="border rounded-lg p-4 space-y-3">
+            <div className="space-y-3 rounded-xl border border-teal-100 bg-teal-50/40 p-4 dark:border-teal-900/60 dark:bg-teal-950/20">
               <Label>Add a medication to your stock</Label>
               <Input
                 placeholder="Search medication name..."
@@ -684,7 +767,7 @@ export default function PharmacistDashboard() {
                   {stockSearchResults.map((med) => (
                     <div
                       key={med.id}
-                      className="p-2 cursor-pointer hover:bg-muted text-sm"
+                      className="cursor-pointer p-3 text-sm transition-colors hover:bg-teal-50 dark:hover:bg-teal-950/40"
                       onClick={() => {
                         setStockSelectedMed(med);
                         setStockSearchTerm(med.speciality);
@@ -730,11 +813,11 @@ export default function PharmacistDashboard() {
                 <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
               </div>
             ) : stock.length > 0 ? (
-              <div className="divide-y border rounded-lg">
+              <div className="divide-y overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
                 {stock.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-3"
+                    className="flex items-center justify-between p-3 transition-colors hover:bg-teal-50/60 dark:hover:bg-teal-950/30"
                   >
                     <div>
                       <div className="font-medium">{item.speciality}</div>
@@ -763,8 +846,8 @@ export default function PharmacistDashboard() {
         </Card>
 
         {/* Medication Alerts */}
-        <Card className="mt-6">
-          <CardHeader>
+        <Card className={`${pharmacyDashboardCardClass} mt-0`}>
+          <CardHeader className="border-b border-slate-100 bg-slate-50/70 px-6 py-5 dark:border-slate-800 dark:bg-slate-950/30">
             <CardTitle className="flex items-center gap-2">
               <Bell className="h-5 w-5 text-teal-600" />
               Medication Alerts ({alerts.length})
@@ -781,7 +864,7 @@ export default function PharmacistDashboard() {
                 {alerts.map((alert) => (
                   <div
                     key={alert.id}
-                    className="border rounded-lg p-4 space-y-3"
+                    className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 sm:p-5"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -821,7 +904,7 @@ export default function PharmacistDashboard() {
                       </div>
 
                       {!alert.already_responded && (
-                        <div className="flex gap-2 ml-4">
+                        <div className="ml-4 flex flex-wrap gap-2">
                           <Button
                             size="sm"
                             variant="outline"
@@ -865,12 +948,14 @@ export default function PharmacistDashboard() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8">
-                <Bell className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-500 dark:text-slate-400">
+              <div className="flex flex-col items-center py-12 text-center">
+                <div className="mb-3 rounded-2xl bg-teal-50 p-4 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300">
+                  <BadgeCheck className="h-7 w-7" aria-hidden="true" />
+                </div>
+                <p className="font-medium text-slate-800 dark:text-slate-200">
                   No alerts at this time
                 </p>
-                <p className="text-sm text-slate-400 dark:text-slate-500">
+                <p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
                   Users will be able to create medication availability alerts
                   for your pharmacy
                 </p>

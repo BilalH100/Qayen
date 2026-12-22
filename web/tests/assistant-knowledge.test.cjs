@@ -208,6 +208,84 @@ test("English medication questions use the database and preserve availability da
   assert.match(result.reply, /1\.2 km away/);
 });
 
+test("medication identity questions use catalog data and reply in the question language", async () => {
+  const cases = [
+    {
+      language: "fr",
+      question: "What is Doliprane?",
+      reply: "Qayen's medication catalog includes Doliprane.",
+    },
+    {
+      language: "en",
+      question: "C'est quoi Doliprane ?",
+      reply: "Le catalogue Qayen contient Doliprane.",
+    },
+    {
+      language: "en",
+      question: "ما هو دواء Doliprane؟",
+      reply: "يحتوي دليل أدوية قايِن على Doliprane.",
+    },
+    {
+      language: "en",
+      question: "شنو هو دواء Doliprane؟",
+      reply: "دليل الأدوية ديال قايِن فيه Doliprane.",
+    },
+    {
+      language: "en",
+      question: "chno howa dwa dyal Doliprane",
+      reply: "دليل الأدوية ديال قايِن فيه Doliprane.",
+    },
+  ];
+
+  for (const { language, question, reply } of cases) {
+    let ollamaCalls = 0;
+    let backendCalls = 0;
+    const post = loadAssistantRoute(
+      async (url) => {
+        backendCalls += 1;
+        assert.match(String(url), /pharmacies\/assistant-search/);
+        return Response.json({
+          medications: [{
+            id: 536,
+            name: "Doliprane",
+            active_substance: "Paracetamol",
+            match_score: 100,
+          }],
+          pharmacies: [],
+        });
+      },
+      async (_url, options) => {
+        ollamaCalls += 1;
+        if (ollamaCalls === 1) {
+          return Response.json({
+            message: {
+              role: "assistant",
+              content: "",
+              tool_calls: [{
+                function: { name: "search_medications", arguments: { query: question } },
+              }],
+            },
+          });
+        }
+        assert.ok(JSON.parse(options.body).messages.some(({ role }) => role === "tool"));
+        return Response.json({ message: { role: "assistant", content: reply } });
+      },
+    );
+    const response = await post(assistantRequest({
+      language,
+      messages: [{ role: "user", content: question }],
+    }));
+    const result = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(result.source, "database");
+    assert.equal(result.aiAvailable, true);
+    assert.equal(ollamaCalls, 2);
+    assert.equal(backendCalls, 1);
+    assert.equal(result.reply, reply);
+  }
+});
+
 test("medication availability phrasings search the catalog with a separate city filter", async () => {
   for (const [question, expectedCity] of [
     ["Is Doliprane available in Meknes?", "Meknes"],
@@ -346,26 +424,14 @@ test("general English medication availability questions list the catalog without
 });
 
 test("generic medication availability explanations do not query the medication database", async () => {
-  let offeredTools;
   let ollamaCalls = 0;
   const post = loadAssistantRoute(
     async () => assert.fail("A general availability explanation must not query the database"),
     async (_url, options) => {
       ollamaCalls += 1;
       const requestBody = JSON.parse(options.body);
-      if (ollamaCalls === 1) {
-        offeredTools = requestBody.tools.map(({ function: tool }) => tool.name);
-        return Response.json({
-          message: {
-            role: "assistant",
-            content: "",
-            tool_calls: [{
-              function: { name: "check_stock", arguments: { query: "medication availability" } },
-            }],
-          },
-        });
-      }
-      assert.ok(requestBody.messages.some(({ role, content }) => role === "tool" && content.includes("unsupported_tool")));
+      assert.equal(requestBody.tools, undefined);
+      assert.match(requestBody.messages[0].content, /use only that guidance/i);
       return Response.json({
         message: { role: "assistant", content: "Provide the medicine name to check reported stock." },
       });
@@ -379,8 +445,7 @@ test("generic medication availability explanations do not query the medication d
 
   assert.equal(response.status, 200);
   assert.equal(result.source, "llm");
-  assert.doesNotMatch(offeredTools.join(","), /search_medications|check_stock|list_medication_catalog/);
-  assert.equal(ollamaCalls, 2);
+  assert.equal(ollamaCalls, 1);
 });
 
 test("combined pharmacy searches strip explanation text and do not request medication lookups", async () => {
@@ -602,6 +667,30 @@ test("Ollama receives conversation history and answers without calling a transla
   assert.deepEqual(ollamaRequest.body.messages.slice(1).map(({ role }) => role), ["user", "assistant", "user"]);
 });
 
+test("Ollama is instructed to answer in the detected message language, not the UI language", async () => {
+  for (const { uiLanguage, question, expectedLanguage } of [
+    { uiLanguage: "fr", question: "Hello, can you help?", expectedLanguage: "English" },
+    { uiLanguage: "en", question: "Bonjour, comment ça va ?", expectedLanguage: "French" },
+    { uiLanguage: "en", question: "wach t9dar t3awni?", expectedLanguage: "Moroccan Darija" },
+  ]) {
+    let systemPrompt = "";
+    const post = loadAssistantRoute(
+      async () => assert.fail("General conversation must not call the database"),
+      async (_url, options) => {
+        systemPrompt = JSON.parse(options.body).messages[0].content;
+        return Response.json({ message: { role: "assistant", content: "Test response." } });
+      },
+    );
+    const response = await post(assistantRequest({
+      language: uiLanguage,
+      messages: [{ role: "user", content: question }],
+    }));
+
+    assert.equal(response.status, 200);
+    assert.match(systemPrompt, new RegExp(`detected language .*${expectedLanguage}`));
+  }
+});
+
 test("standalone greetings do not carry unrelated pharmacy-search history into Ollama", async () => {
   let ollamaRequest;
   const post = loadAssistantRoute(
@@ -661,7 +750,10 @@ test("stock answers are formatted from database results rather than model-genera
       }
       assert.ok(requestBody.messages.some(({ role }) => role === "tool"));
       return Response.json({
-        message: { role: "assistant", content: "Doliprane is in stock at Fake Pharmacy." },
+        message: {
+          role: "assistant",
+          content: "Doliprane is in stock at Pharmacie Centrale, 99 Rue Fake for 20 MAD.",
+        },
       });
     },
   );
@@ -675,8 +767,464 @@ test("stock answers are formatted from database results rather than model-genera
   assert.equal(result.source, "database");
   assert.deepEqual(result.toolsUsed, ["check_stock"]);
   assert.match(result.reply, /stock information is missing/i);
-  assert.doesNotMatch(result.reply, /Fake Pharmacy|in stock/i);
+  assert.doesNotMatch(result.reply, /Fake Pharmacy|99 Rue Fake|20 MAD|in stock/i);
   assert.equal(ollamaCalls, 2);
+});
+
+test("orchestration keeps general conversation in Ollama without querying the database", async () => {
+  let ollamaCalls = 0;
+  let backendCalls = 0;
+  const post = loadAssistantRoute(
+    async () => {
+      backendCalls += 1;
+      assert.fail("A greeting must not query Qayen's database");
+    },
+    async () => {
+      ollamaCalls += 1;
+      return Response.json({ message: { role: "assistant", content: "Hello! I can help with Qayen." } });
+    },
+  );
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [{ role: "user", content: "Hello, what can you help me with?" }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "llm");
+  assert.equal(result.aiAvailable, true);
+  assert.equal(ollamaCalls, 1);
+  assert.equal(backendCalls, 0);
+  assert.match(result.reply, /Hello/);
+});
+
+test("orchestration asks Qwen to formulate pharmacy search results grounded in the database", async () => {
+  let ollamaCalls = 0;
+  let backendCalls = 0;
+  let toolData;
+  const post = loadAssistantRoute(
+    async (url) => {
+      backendCalls += 1;
+      const searchURL = new URL(String(url));
+      assert.match(searchURL.pathname, /pharmacies\/assistant-search$/);
+      assert.equal(searchURL.searchParams.get("city"), "Meknes");
+      const result = {
+        medications: [],
+        pharmacies: [{ id: 12, name: "Pharmacie Centrale", city: "Meknes", availability_status: "unknown" }],
+      };
+      toolData = result;
+      return Response.json(result);
+    },
+    async (_url, options) => {
+      ollamaCalls += 1;
+      if (ollamaCalls === 1) {
+        return Response.json({
+          message: {
+            role: "assistant",
+            content: "",
+            tool_calls: [{
+              function: {
+                name: "search_pharmacies",
+                arguments: { query: "Find pharmacies in Meknes" },
+              },
+            }],
+          },
+        });
+      }
+      const messages = JSON.parse(options.body).messages;
+      assert.ok(messages.some(({ role, content }) => role === "tool" && content.includes("Pharmacie Centrale")));
+      return Response.json({
+        message: { role: "assistant", content: "The database lists Pharmacie Centrale in Meknes." },
+      });
+    },
+  );
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [{ role: "user", content: "Find pharmacies in Meknes." }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "database");
+  assert.equal(result.aiAvailable, true);
+  assert.equal(ollamaCalls, 2);
+  assert.equal(backendCalls, 1);
+  assert.deepEqual(toolData.pharmacies.map(({ name }) => name), ["Pharmacie Centrale"]);
+  assert.match(result.reply, /Pharmacie Centrale/);
+  assert.doesNotMatch(result.reply, /invented|Fake Pharmacy/);
+});
+
+test("the database fallback still passes verified results to Qwen when it omits a required tool call", async () => {
+  let ollamaCalls = 0;
+  let backendCalls = 0;
+  const post = loadAssistantRoute(
+    async (url) => {
+      backendCalls += 1;
+      assert.equal(new URL(String(url)).searchParams.get("city"), "Meknes");
+      return Response.json({
+        medications: [],
+        pharmacies: [{ id: 12, name: "Pharmacie Centrale", city: "Meknes", availability_status: "unknown" }],
+      });
+    },
+    async (_url, options) => {
+      ollamaCalls += 1;
+      const body = JSON.parse(options.body);
+      if (ollamaCalls === 1) {
+        return Response.json({
+          message: { role: "assistant", content: "I can help with that." },
+        });
+      }
+      assert.equal(body.tools, undefined);
+      assert.match(body.messages[1].content, /Pharmacie Centrale/);
+      return Response.json({
+        message: { role: "assistant", content: "Pharmacie Centrale is listed in Meknes." },
+      });
+    },
+  );
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [{ role: "user", content: "Find pharmacies in Meknes" }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "database");
+  assert.equal(result.aiAvailable, true);
+  assert.equal(ollamaCalls, 2);
+  assert.equal(backendCalls, 1);
+  assert.deepEqual(result.toolsUsed, ["search_pharmacies"]);
+  assert.match(result.reply, /Pharmacie Centrale/);
+});
+
+test("availability guidance uses Qwen without searching for an unspecified medication", async () => {
+  let ollamaCalls = 0;
+  let backendCalls = 0;
+  let offeredTools;
+  const post = loadAssistantRoute(
+    async () => {
+      backendCalls += 1;
+      assert.fail("No medication or pharmacy was specified");
+    },
+    async (_url, options) => {
+      ollamaCalls += 1;
+      const body = JSON.parse(options.body);
+      offeredTools = (body.tools ?? []).map(({ function: tool }) => tool.name);
+      return Response.json({
+        message: { role: "assistant", content: "Give me a medicine name and city to check reported stock." },
+      });
+    },
+  );
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [{ role: "user", content: "Explain how I can check medication availability." }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "llm");
+  assert.equal(ollamaCalls, 1);
+  assert.equal(result.reply, "To check reported availability, provide the specific medication name; results are based on pharmacy stock records.");
+  assert.equal(backendCalls, 0);
+  assert.doesNotMatch(offeredTools.join(","), /search_medications|check_stock|list_medication_catalog/);
+  assert.doesNotMatch(result.reply, /city|latest stock|specific pharmacies/i);
+});
+
+test("a named medication lookup is tool-routed and the model writes the final response", async () => {
+  let ollamaCalls = 0;
+  let backendCalls = 0;
+  const post = loadAssistantRoute(
+    async (url) => {
+      backendCalls += 1;
+      assert.match(String(url), /pharmacies\/assistant-search/);
+      return Response.json({
+        medications: [{ id: 536, name: "Doliprane", active_substance: "Paracetamol", match_score: 100 }],
+        pharmacies: [],
+      });
+    },
+    async (_url, options) => {
+      ollamaCalls += 1;
+      if (ollamaCalls === 1) {
+        return Response.json({
+          message: {
+            role: "assistant",
+            content: "",
+            tool_calls: [{
+              function: { name: "search_medications", arguments: { query: "Find Doliprane" } },
+            }],
+          },
+        });
+      }
+      return Response.json({
+        message: { role: "assistant", content: "Qayen's catalog includes Doliprane; this does not confirm pharmacy stock." },
+      });
+    },
+  );
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [{ role: "user", content: "Find Doliprane" }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "database");
+  assert.equal(result.aiAvailable, true);
+  assert.equal(ollamaCalls, 2);
+  assert.equal(backendCalls, 1);
+  assert.deepEqual(result.medications, [{ id: 536, name: "Doliprane" }]);
+  assert.match(result.reply, /Qayen's catalog includes Doliprane/);
+});
+
+test("stock checking returns Qwen's answer only when it matches reported database stock", async () => {
+  let ollamaCalls = 0;
+  let backendCalls = 0;
+  let databaseStock;
+  const post = loadAssistantRoute(
+    async (url) => {
+      backendCalls += 1;
+      const searchURL = new URL(String(url));
+      assert.match(searchURL.pathname, /pharmacies\/assistant-search$/);
+      databaseStock = {
+        medications: [{ id: 536, name: "Doliprane", match_score: 100 }],
+        pharmacies: [{
+          id: 12, name: "Pharmacie Centrale", city: "Meknes", availability_status: "available", quantity: 3,
+        }],
+      };
+      return Response.json(databaseStock);
+    },
+    async (_url, options) => {
+      ollamaCalls += 1;
+      if (ollamaCalls === 1) {
+        return Response.json({
+          message: {
+            role: "assistant",
+            content: "",
+            tool_calls: [{
+              function: { name: "check_stock", arguments: { query: "Check Doliprane availability" } },
+            }],
+          },
+        });
+      }
+      return Response.json({
+        message: {
+          role: "assistant",
+          content: "Qayen records Doliprane as available at Pharmacie Centrale in Meknes.",
+        },
+      });
+    },
+  );
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [{ role: "user", content: "Check Doliprane availability" }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "database");
+  assert.equal(result.aiAvailable, true);
+  assert.equal(ollamaCalls, 2);
+  assert.equal(backendCalls, 1);
+  assert.equal(databaseStock.pharmacies[0].availability_status, "available");
+  assert.match(result.reply, /available at Pharmacie Centrale/);
+});
+
+test("a combined pharmacy search and availability explanation reaches Qwen with verified data", async () => {
+  let ollamaCalls = 0;
+  let backendCalls = 0;
+  let finalPrompt;
+  const post = loadAssistantRoute(
+    async (url) => {
+      backendCalls += 1;
+      const searchURL = new URL(String(url));
+      assert.equal(searchURL.searchParams.get("city"), "Meknes");
+      return Response.json({
+        medications: [],
+        pharmacies: [{ id: 12, name: "Pharmacie Centrale", city: "Meknes", availability_status: "unknown" }],
+      });
+    },
+    async (_url, options) => {
+      ollamaCalls += 1;
+      const body = JSON.parse(options.body);
+      if (ollamaCalls === 1) {
+        assert.match(body.messages[0].content, /Verified general availability guidance/);
+        return Response.json({
+          message: {
+            role: "assistant",
+            content: "",
+            tool_calls: [{
+              function: {
+                name: "search_pharmacies",
+                arguments: {
+                  query: "Find pharmacies in Meknes and explain how I can check medication availability.",
+                },
+              },
+            }],
+          },
+        });
+      }
+      finalPrompt = body.messages;
+      return Response.json({
+        message: {
+          role: "assistant",
+          content: "The database lists Pharmacie Centrale in Meknes. To check reported availability, provide the specific medication name.",
+        },
+      });
+    },
+  );
+  const question = "Find pharmacies in Meknes and explain how I can check medication availability.";
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [{ role: "user", content: question }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "database");
+  assert.equal(result.aiAvailable, true);
+  assert.equal(ollamaCalls, 2);
+  assert.equal(backendCalls, 1);
+  assert.ok(finalPrompt.some(({ role, content }) => role === "tool" && content.includes("Pharmacie Centrale")));
+  assert.match(result.reply, /Pharmacie Centrale/);
+  assert.match(result.reply, /provide the specific medication name/);
+  assert.doesNotMatch(result.reply, /Atacand|Fake Pharmacy/);
+});
+
+test("a contextual pharmacy follow-up reuses the earlier medicine and preserves verified stock", async () => {
+  let backendQuery;
+  let backendCity;
+  let ollamaCalls = 0;
+  const post = loadAssistantRoute(
+    async (url) => {
+      const searchURL = new URL(String(url));
+      backendQuery = searchURL.searchParams.get("q");
+      backendCity = searchURL.searchParams.get("city");
+      return Response.json({
+        medications: [{ id: 536, name: "Doliprane", match_score: 100 }],
+        pharmacies: [{ id: 12, name: "Pharmacie Centrale", city: "Meknes", availability_status: "available" }],
+      });
+    },
+    async (_url, options) => {
+      ollamaCalls += 1;
+      if (ollamaCalls === 1) {
+        return Response.json({
+          message: {
+            role: "assistant",
+            content: "",
+            tool_calls: [{
+              function: {
+                name: "check_stock",
+                arguments: { query: "Is Doliprane available in Meknes? Which of those pharmacies has it?" },
+              },
+            }],
+          },
+        });
+      }
+      return Response.json({
+        message: { role: "assistant", content: "Doliprane is recorded as available at Pharmacie Centrale in Meknes." },
+      });
+    },
+  );
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [
+      { role: "user", content: "Is Doliprane available in Meknes?" },
+      { role: "assistant", content: "I found pharmacies." },
+      { role: "user", content: "Which of those pharmacies has it?" },
+    ],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "database");
+  assert.equal(ollamaCalls, 2);
+  assert.match(backendQuery, /Doliprane/i);
+  assert.equal(backendCity, "Meknes");
+  assert.match(result.reply, /Pharmacie Centrale/);
+});
+
+test("Ollama failure retains a grounded database-only pharmacy answer", async () => {
+  let ollamaCalls = 0;
+  let backendCalls = 0;
+  const post = loadAssistantRoute(
+    async (url) => {
+      backendCalls += 1;
+      assert.equal(new URL(String(url)).searchParams.get("city"), "Meknes");
+      return Response.json({
+        medications: [],
+        pharmacies: [{ id: 12, name: "Pharmacie Centrale", city: "Meknes", availability_status: "unknown" }],
+      });
+    },
+    async () => {
+      ollamaCalls += 1;
+      throw new Error("Ollama is unavailable");
+    },
+  );
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [{ role: "user", content: "Find pharmacies in Meknes" }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "database-fallback");
+  assert.equal(result.aiAvailable, false);
+  assert.equal(ollamaCalls, 1);
+  assert.equal(backendCalls, 1);
+  assert.match(result.reply, /Pharmacie Centrale/);
+  assert.doesNotMatch(result.reply, /Fake Pharmacy/);
+});
+
+test("database failure does not fabricate results and still gives safe general guidance", async () => {
+  let ollamaCalls = 0;
+  let backendCalls = 0;
+  const post = loadAssistantRoute(
+    async () => {
+      backendCalls += 1;
+      throw new Error("PostgreSQL is unavailable");
+    },
+    async (_url, options) => {
+      ollamaCalls += 1;
+      const body = JSON.parse(options.body);
+      if (body.tools.length === 0) {
+        return Response.json({
+          message: {
+            role: "assistant",
+            content: "To check availability, provide the specific medication name and city.",
+          },
+        });
+      }
+      assert.ok(body.tools.some(({ function: tool }) => tool.name === "search_pharmacies"));
+      return Response.json({
+        message: {
+          role: "assistant",
+          content: "",
+          tool_calls: [{
+            function: {
+              name: "search_pharmacies",
+              arguments: { query: "Find pharmacies in Meknes and explain how I can check medication availability." },
+            },
+          }],
+        },
+      });
+    },
+  );
+  const response = await post(assistantRequest({
+    language: "en",
+    messages: [{
+      role: "user",
+      content: "Find pharmacies in Meknes and explain how I can check medication availability.",
+    }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.source, "database-unavailable");
+  assert.equal(result.databaseAvailable, false);
+  assert.equal(result.aiAvailable, true);
+  assert.equal(ollamaCalls, 2);
+  assert.equal(backendCalls, 1);
+  assert.match(result.reply, /can't verify live pharmacy or medication results/i);
+  assert.match(result.reply, /provide the specific medication name/i);
+  assert.doesNotMatch(result.reply, /Pharmacie Centrale|Fake Pharmacy|in stock at/);
 });
 
 test("cloud model names are rejected and never sent to Ollama", async () => {
@@ -984,7 +1532,7 @@ test("FAQ retrieval matches English alerts to the concise French source entry", 
 
   assert.equal(response.status, 200);
   assert.equal(ollamaCalls, 1);
-  assert.equal(tools, undefined);
+  assert.deepEqual(tools.map(({ function: tool }) => tool.name), ["search_faq"]);
   const faqContext = userPrompt.match(/Verified FAQ source: (\[.*\])\nTranslate the source answer/);
   assert.ok(faqContext);
   const entries = JSON.parse(faqContext[1]);

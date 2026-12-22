@@ -27,6 +27,7 @@ func NewRouter(s *services.Services) http.Handler {
 		r.Mount("/meds", MedRouter(s.MedService))
 		r.Mount("/pharmacies", PharmacyRouter(s.PharmacyService))
 		r.Get("/stats", handlers.GetPlatformStatsHandler(s.PlatformStats))
+		r.Post("/stats/page-view", handlers.RecordPageViewHandler(s.PlatformStats))
 
 		if s.AlertService != nil {
 			alertHandler := handlers.NewAlertHandler(s.AlertService, s.SSEHub)

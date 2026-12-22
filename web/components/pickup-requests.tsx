@@ -72,11 +72,8 @@ export function PickupRequests({ pharmacyId }: { pharmacyId?: number }) {
   try { const res = await fetch(`${BASE_URL}/alerts/pickups/${id}/collected`, { method: "POST", headers: { Authorization: `Bearer ${sessionStorage.getItem("token") || ""}` } }); if (!res.ok) throw new Error(); await load(); window.dispatchEvent(new Event("qayen-pickups-changed")); }
   catch { toast.error(t.error); void load(); } finally { setBusy(null); }
  }
- if (!user || (!pharmacyId && !items.length && !error)) return null;
- return <section translate="no" dir={language === "ar" ? "rtl" : undefined} className="container mx-auto my-3 rounded-xl border bg-background p-3" aria-label={t.title}>
-  <h2 className="mb-2 text-base font-semibold">{pharmacyId ? t.title : t.patient}</h2>
-  {error && <p role="alert" className="mb-3 text-red-600">{t.error} <button className="underline" onClick={() => void load()}>{t.retry}</button></p>}
-  <div ref={listsRef} className="grid items-start gap-2 md:grid-cols-3">{(["awaiting", "picked_up", "canceled"] as const).map(status => {
+ const requestError = error && <p role="alert" className="mb-3 text-red-600">{t.error} <button className="underline" onClick={() => void load()}>{t.retry}</button></p>;
+ const statusLists = <div ref={listsRef} className="grid items-start gap-2 md:grid-cols-3">{(["awaiting", "picked_up", "canceled"] as const).map(status => {
    const requests = items.filter(i => i.status === status);
    return <details key={status} open={expandedStatus === status} className="group relative min-w-0 rounded-lg border open:z-40">
    <summary onClick={(event) => { event.preventDefault(); setExpandedStatus(current => current === status ? null : status); }} className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 [&::-webkit-details-marker]:hidden">
@@ -94,6 +91,26 @@ export function PickupRequests({ pharmacyId }: { pharmacyId?: number }) {
    </article>; })}
    </div>
   </details>; })}</div>
+ if (!user || (pharmacyId && !items.length && !error)) return null;
+ return <section translate="no" dir={language === "ar" ? "rtl" : undefined} className="container mx-auto my-3 rounded-xl border bg-background p-3" aria-label={t.title}>
+  {pharmacyId ? (
+   <>
+    <h2 className="mb-2 text-base font-semibold">{t.title}</h2>
+    {requestError}
+    {statusLists}
+   </>
+  ) : (
+   <details className="group">
+    <summary onClick={() => setExpandedStatus(null)} className="flex cursor-pointer list-none items-center gap-2 rounded-lg py-1 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 [&::-webkit-details-marker]:hidden">
+     <span>{t.patient}</span>
+     <ChevronDown aria-hidden="true" className="ms-auto h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+    </summary>
+    <div className="mt-3">
+     {requestError}
+     {statusLists}
+    </div>
+   </details>
+  )}
  </section>;
 }
 // Patient reminders remain available when navigating to another page.
